@@ -611,6 +611,24 @@ ul,ol{list-style:none}
 .pksheet .cols .pkchip{flex:0 0 auto;min-width:46px;text-align:center;padding:6px 4px}
 .pksheet .pkact{display:flex;gap:8px;margin-top:12px}
 .pksheet .pkact .btn{flex:1}
+.zy{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:2px 0 0}
+.zy table{border-collapse:collapse;width:100%;min-width:330px;table-layout:fixed}
+.zy td{border:1px solid #2B3A55;padding:5px 4px;vertical-align:top;font-size:11.5px;line-height:1.55;color:var(--ink2);word-break:break-all}
+.zy td.mid{background:#F6F8FC}
+.zy .l1{font-weight:600;color:#1B54C4}
+.zy .l2 b{color:#C2410C;font-weight:600}
+.zy .l3 b{color:#0F6B4F;font-weight:600}
+.zy .gk{display:block;font-size:9.5px;color:var(--ink3);letter-spacing:.02em;margin-bottom:1px}
+.zy .h4z{font-size:12px;line-height:1.9;color:var(--ink2);margin:0 0 6px}
+.zy .h4z b{color:#1B54C4}
+.zy .h4z .bad{color:#B3261E}
+.zy .h4z .warn{color:#7A5AA8}
+.zy .tagz{font-size:9.5px;padding:0 3px;border-radius:3px;margin-left:2px}
+.zy .t-xing{color:#6F00D2;border:1px solid #6F00D2}
+.zy .t-mu{color:#009100;border:1px solid #009100}
+.zy .t-po{color:#FF0000;border:1px solid #FF0000}
+.zy .t-kong{color:#000080;border:1px solid #000080}
+.zy .t-ma{color:#B26A00;border:1px solid #B26A00}
 .citywrap{display:flex;flex-wrap:wrap;gap:6px;max-height:52vh;overflow:auto;padding:2px}
 .pkclose{border:0;background:none;color:var(--ink-3);font-size:18px;line-height:1;padding:0 4px;cursor:pointer}
 
@@ -829,6 +847,7 @@ ul,ol{list-style:none}
             <input type="hidden" id="qmPan" value="yin">
           </div>
           <button class="mini-btn" id="qmNow">用现在这一刻起局</button>
+          <button class="mini-btn" id="qmFromBirth" style="margin-top:6px">用上面填的出生时辰起局</button>
           <a class="pkbtn" href="https://carstauto-ship-it.github.io/wenshi/qipan/" target="_blank" rel="noopener" style="text-decoration:none;margin-top:8px">
             <span>打开滋芸易学门 · 阴盘奇门完整软件</span><i>新窗口 ›</i>
           </a>
@@ -2806,6 +2825,43 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
     return { y: ly, m: i, d: offset+1, leap: isLeap };
   }
 
+  /* ---------- 滋芸式盘面（照搬本门软件的显示格式） ---------- */
+  function ziyunTags(q, g){
+    const f = (q.flags && q.flags[g]) || [];
+    const out = [];
+    if(f.indexOf('击刑')>=0) out.push('<span class="tagz t-xing">刑</span>');
+    if(f.indexOf('入墓')>=0) out.push('<span class="tagz t-mu">墓</span>');
+    if(f.indexOf('门破')>=0) out.push('<span class="tagz t-po">破</span>');
+    if(f.indexOf('空亡')>=0) out.push('<span class="tagz t-kong">空</span>');
+    if(q.horse && ZHI2GONG[q.horse] === g) out.push('<span class="tagz t-ma">马</span>');
+    return out.join('');
+  }
+  function ziyunGrid(q){
+    const order = [4,9,2,3,5,7,8,1,6];
+    const cells = order.map(function(g){
+      const gk = '<span class="gk">' + GONG_NAME[g].slice(-2) + '宫</span>';
+      if(g === 5){
+        return '<td class="mid">' + gk + '<div class="l1">' + (q.diPan[5]||'—') + '</div><div class="l3">中五寄坤二</div></td>';
+      }
+      const god = (q.gods && q.gods[g]) || '';
+      const star = (q.tianStar && q.tianStar[g]) || '';
+      const door = (q.doors && q.doors[g]) || '';
+      const tg = (q.tianGan && q.tianGan[g]) || '';
+      const dg = (q.diPan && q.diPan[g]) || '';
+      return '<td>' + gk +
+        '<div class="l1">' + god + ziyunTags(q, g) + '</div>' +
+        '<div class="l2"><b>' + tg + '</b>　' + star + '</div>' +
+        '<div class="l3"><b>' + dg + '</b>　' + door + '</div></td>';
+    });
+    const head = (q.yin
+      ? '<b>' + q.juText + '</b>（' + q.lunar + '）　值符 天' + String(q.fuStar||'').replace('天','') + '星落' + q.fuLand + '宫　值使 ' + String(q.fuDoor||'').replace('门','') + '门落' + q.shiLand + '宫'
+      : '<b>' + q.juText + '</b>（' + q.jq + q.yuan + '）　值符 ' + q.fuStar + ' 落' + q.fuLand + '宫　值使 ' + q.fuDoor + ' 落' + q.shiLand + '宫');
+    const kong = (q.voidZhi||[]).join('');
+    const line2 = '旬首 <b>' + q.xun + '</b>（遁' + q.xunDun + '）　空亡 <span class="bad">' + kong + '</span>　马星 <b>' + (q.horse||'—') + '</b>';
+    return '<div class="h4z">' + head + '<br>' + line2 + '</div>' +
+      '<table><tr>' + cells.slice(0,3).join('') + '</tr><tr>' + cells.slice(3,6).join('') + '</tr><tr>' + cells.slice(6,9).join('') + '</tr></table>';
+  }
+
   /* ---------- 阴盘奇门（本门口径：王凤麟一脉 阴盘遁甲） ----------
      定局：年支序 + 农历月 + 农历日 + 时支序 ÷ 9 取余（0 作 9）；冬至后阳遁、夏至后阴遁
      地盘：戊起局数宫，阳顺阴逆；值符星/值使门取旬首所落宫本位
@@ -3179,8 +3235,8 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
           <div>值符落宫<b>${GONG_NAME[q.fuLand]}（${GONG_DIR[q.fuLand]}）</b></div>
           <div>值使落宫<b>${GONG_NAME[q.shiLand]}（${GONG_DIR[q.shiLand]}）</b></div>
         </div>
-        <div class="qm">${grid}</div>
-        <div class="qm-lg"><span><i style="background:#1B54C4"></i>蓝框：用神宫</span><span><i style="background:#7A5AA8"></i>紫框：你的日干宫（${dayGan}）</span><span><i style="background:#C2410C"></i>上南下北</span></div>
+        <div class="zy">${ziyunGrid(q)}</div>
+        <div class="qm-lg"><span>格式：本门滋芸易学门软件同款</span><span>上南下北</span><span>格内：八神／天盘干·九星／地盘干·八门</span></div>
         <p class="pan-note">${q.yin
           ? '时家<b>阴盘</b>奇门（本门口径）· 农历定局 · 转盘 · 不用天禽。宫格上行：八神｜九星，中为天盘干／地盘干，下行为八门；格内小标：<b>空</b> 空亡 · <b>马</b> 马星 · <b>破</b> 门破（门克宫）· <b>墓</b> 入墓 · <b>刑</b> 击刑。'
           : '时家奇门 · 拆补定局 · 转盘 · 中五寄坤二。宫格上行：八神｜九星，中为天盘干／地盘干，下行为八门；格内小标：<b>空</b> 空亡 · <b>马</b> 马星 · <b>破</b> 门破 · <b>刑</b> 六仪击刑。'}</p>
@@ -3538,6 +3594,18 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       out.innerHTML = r.html;
       panTxt.bazi = r.txt || '';
       wireBazi(r, o);
+      try{
+        const q = qimenYin({y:o.y,m:o.m,d:o.d,h:o.h,mi:o.mi});
+        const qHtml = '<div class="block" id="panQmInline">'
+          + '<div class="block-hd"><b>阴盘奇门</b><em>按出生时辰起局 · ' + q.juText + '</em></div>'
+          + '<div class="zy">' + ziyunGrid(q) + '</div>'
+          + '<p class="pan-note">阴盘不用天禽，中五寄坤二；定局 ＝ (年支＋农历月＋农历日＋时支) ÷ 9 取余，冬至后阳遁、夏至后阴遁。四害：<span class="tagz t-xing">刑</span> 击刑 · <span class="tagz t-mu">墓</span> 入墓 · <span class="tagz t-po">破</span> 门破 · <span class="tagz t-kong">空</span> 空亡 · <span class="tagz t-ma">马</span> 马星。</p>'
+          + '</div>';
+        const head = out.querySelector('.block');
+        if(head) head.insertAdjacentHTML('afterend', qHtml);
+        else out.insertAdjacentHTML('beforeend', qHtml);
+      }catch(e){}
+
       const tail = o.unknown ? '（时辰不详，按午时排，时辰相关部分只作参考）' : '';
       if(o.tst){
         Q('#panTstNote').innerHTML = `已校正 ${o.off>=0?'+':''}${o.off.toFixed(1)} 分钟 → ${o.y}-${pad(o.m)}-${pad(o.d)} ${pad(o.h)}:${pad(o.mi)}（${shichen(o.h)}时）${tail}`;
@@ -3580,6 +3648,16 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       if(cacheQm) doQimen();
     });
   })();
+
+  if(Q('#qmFromBirth')) Q('#qmFromBirth').addEventListener('click', function(){
+    var by = Q('#panBirth'), bh = Q('#panHour'), bm = Q('#panMin');
+    if(by && by.value) Q('#qmDate').value = by.value;
+    if(bh && bh.value !== '') Q('#qmHour').value = bh.value;
+    if(bm && bm.value !== '') Q('#qmMin').value = bm.value;
+    window.PK_SYNC && window.PK_SYNC();
+    Q('#qmPan') && (Q('#qmPan').value = 'yin');
+    doQimen();
+  });
 
   if(Q('#panGo')) Q('#panGo').addEventListener('click', doBazi);
   if(Q('#qmGo')) Q('#qmGo').addEventListener('click', doQimen);
