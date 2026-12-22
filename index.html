@@ -2905,7 +2905,9 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       const bad = xy.bad.indexOf(E.GAN_WX[gz[0]])>=0 && xy.bad.indexOf(E.ZHI_WX[gz[1]])>=0;
       const relAll = yearRel(P, step, gz, {dayGan:dayGan, good:xy.good, bad:xy.bad, gender:o.gender});
       const rel = relAll.slice(0, 6);
-      const nFit = relAll.filter(x=>x.ok>0).length, nHit = relAll.filter(x=>x.ok<0).length;
+      const yG = E.GAN_WX[gz[0]], yZ = E.ZHI_WX[gz[1]];
+      const own = (xy.good.indexOf(yG)>=0?1:xy.bad.indexOf(yG)>=0?-1:0) + (xy.good.indexOf(yZ)>=0?1:xy.bad.indexOf(yZ)>=0?-1:0);
+      const nFit = relAll.filter(x=>x.ok>0).length + Math.max(own,0), nHit = relAll.filter(x=>x.ok<0).length + Math.max(-own,0);
       const tone = nFit > nHit ? {c:'fit', t:'喜多忌少：宜进——谈单、扩产、走动都顺，该出手就别拖'}
         : nHit > nFit ? {c:'hit', t:'忌多喜少：宜守——钱账、合同、身体三处收紧，别上新摊子'}
         : {c:'', t:'喜忌相抵：进退看自己节奏，主动权还在手上'};
