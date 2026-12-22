@@ -623,6 +623,16 @@ ul,ol{list-style:none}
 .zy .l1{font-weight:600;color:#1B54C4}
 .zy .l2 b{color:#C2410C;font-weight:600}
 .zy .l3 b{color:#0F6B4F;font-weight:600}
+.zy .l4{font-size:10.5px;color:#8A6D3B;margin-top:1px}
+.zy .l4 b{color:#8A6D3B;font-weight:600}
+.zy .cs1{color:#B3261E;font-weight:600}
+.zy .cs2{color:#5B6B84}
+.zy .cs3{color:#1B54C4}
+.dystrip{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;-webkit-overflow-scrolling:touch}
+.dystrip div{flex:0 0 auto;min-width:64px;border:1px solid var(--line);border-radius:9px;padding:6px 7px;text-align:center;background:#fff}
+.dystrip div.on{border-color:var(--brand);background:#EEF4FF}
+.dystrip b{display:block;font-size:13.5px;color:var(--ink);letter-spacing:.04em}
+.dystrip i{display:block;font-size:10px;color:var(--ink3);font-style:normal;margin-top:1px}
 .zy .gk{display:block;font-size:9.5px;color:var(--ink3);letter-spacing:.02em;margin-bottom:1px}
 .zy .h4z{font-size:12px;line-height:1.9;color:var(--ink2);margin:0 0 6px}
 .zy .h4z b{color:#1B54C4}
@@ -2851,17 +2861,23 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
     const cells = order.map(function(g){
       const gk = '<span class="gk">' + GONG_NAME[g].slice(-2) + '宫</span>';
       if(g === 5){
-        return '<td class="mid">' + gk + '<div class="l1">' + (q.diPan[5]||'—') + '</div><div class="l3">中五寄坤二</div></td>';
+        return '<td class="mid">' + gk + '<div class="l1">中五</div><div class="l2"><b>' + (q.diPan[5]||'—') + '</b>　寄坤二</div><div class="l4">　</div></td>';
       }
       const god = (q.gods && q.gods[g]) || '';
       const star = (q.tianStar && q.tianStar[g]) || '';
       const door = (q.doors && q.doors[g]) || '';
       const tg = (q.tianGan && q.tianGan[g]) || '';
       const dg = (q.diPan && q.diPan[g]) || '';
+      const yg = (q.yinGan && q.yinGan[g]) || '';
+      const csName = (q.cs && q.cs[g]) || '';
+      const csCls = (q.csTag && q.csTag[g]) === '旺' ? 'cs1' : (q.csTag && q.csTag[g]) === '弱' ? 'cs2' : 'cs3';
+      const line4 = (yg || csName)
+        ? '<div class="l4">' + (yg ? '引<b>' + yg + '</b>' : '') + (csName ? '　<span class="' + csCls + '">' + csName + '</span>' : '') + '</div>'
+        : '';
       return '<td>' + gk +
         '<div class="l1">' + god + ziyunTags(q, g) + '</div>' +
         '<div class="l2"><b>' + tg + '</b>　' + star + '</div>' +
-        '<div class="l3"><b>' + dg + '</b>　' + door + '</div></td>';
+        '<div class="l3"><b>' + dg + '</b>　' + door + '</div>' + line4 + '</td>';
     });
     const head = (q.yin
       ? '<b>' + q.juText + '</b>（' + q.lunar + '）　值符 天' + String(q.fuStar||'').replace('天','') + '星落' + q.fuLand + '宫　值使 ' + String(q.fuDoor||'').replace('门','') + '门落' + q.shiLand + '宫'
@@ -2974,6 +2990,26 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
     }
     voidZhi.forEach(function(z){ const g = ZHI2GONG[z]; if(g && flags[g] && flags[g].indexOf('空亡')<0) flags[g].push('空亡'); });
 
+    /* 引干（暗干）：地盘干按「值符宫－值使宫」的八宫位差平移，本门软件同算法 */
+    const ring = YIN_HUAN, fi = ring.indexOf(tGong), si2 = ring.indexOf(tg);
+    const shift = ((fi - si2) % 8 + 8) % 8;
+    const yinGan = {};
+    for(let k=0;k<8;k++){
+      const g = ring[k];
+      yinGan[g] = diPan[ring[(k + shift) % 8]];
+    }
+    /* 十二长生（旺衰）：各宫天盘干对月令 */
+    const monthZhi = bz.pillars[1].zhi;
+    const cs = {}, csTag = {};
+    for(let k=0;k<8;k++){
+      const g = ring[k], gt = tianGan[g] || '';
+      const name = gt ? E.changsheng(gt, monthZhi) : '';
+      cs[g] = name;
+      csTag[g] = ['长生','沐浴','冠带','临官','帝旺'].indexOf(name)>=0 ? '旺'
+        : ['衰','病','死','墓','绝'].indexOf(name)>=0 ? '弱'
+        : (name ? '平' : '');
+    }
+
     return {
       yin: true, jq: JQN[jqIdx], ju: ju, isYang: yang, juText: (yang?'阳遁':'阴遁') + ju + '局',
       yuan: '', dingju: '(' + (ZHI.indexOf(yz)+1) + '+' + L.m + '+' + L.d + '+' + (ZHI.indexOf(hz)+1) + ')=' + sum + '，余 ' + ju,
@@ -2981,7 +3017,8 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       xun: xunShou, xunDun: shouYi, fuStar: fuStar, fuDoor: fuDoor,
       fuLand: tGong, shiLand: tg,
       diPan: diPan, tianGan: tianGan, tianStar: tianStar, doors: doors, gods: gods,
-      compStar: '', compStem: diPan[5] || '', voidZhi: voidZhi, horse: horse, flags: flags
+      compStar: '', compStem: diPan[5] || '', voidZhi: voidZhi, horse: horse, flags: flags,
+      yinGan: yinGan, cs: cs, csTag: csTag, monthZhi: monthZhi
     };
   }
 
@@ -3615,6 +3652,11 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
               return '<span><i>'+t+'柱</i><b>'+r.b.pillars[i].gz+'</b></span>';
             }).join('') + '<span class="szx"><i>时辰</i><b>' + r.b.pillars[3].zhi + '时</b></span></div>'
           + '<div class="zy">' + ziyunGrid(q) + '</div>'
+          + '<div class="block-hd" style="margin:12px 0 6px"><b style="font-size:12.5px">大运</b><em>起运 ' + (r.dy.list[0] ? r.dy.list[0].from : '') + ' 岁 · 每步十年</em></div>'
+          + '<div class="dystrip">' + r.dy.list.map(function(d){
+              const cur = (new Date().getFullYear() - o.y) >= d.from && (new Date().getFullYear() - o.y) < d.to;
+              return '<div class="' + (cur ? 'on' : '') + '"><b>' + d.gz + '</b><i>' + d.from + '–' + d.to + '岁</i></div>';
+            }).join('') + '</div>'
           + '<p class="pan-note">阴盘不用天禽，中五寄坤二；定局 ＝ (年支＋农历月＋农历日＋时支) ÷ 9 取余，冬至后阳遁、夏至后阴遁。四害：<span class="tagz t-xing">刑</span> 击刑 · <span class="tagz t-mu">墓</span> 入墓 · <span class="tagz t-po">破</span> 门破 · <span class="tagz t-kong">空</span> 空亡 · <span class="tagz t-ma">马</span> 马星。</p>'
           + '</div>';
         const head = out.querySelector('.block');
