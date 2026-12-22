@@ -611,10 +611,11 @@ ul,ol{list-style:none}
 .pksheet .cols .pkchip{flex:0 0 auto;min-width:46px;text-align:center;padding:6px 4px}
 .pksheet .pkact{display:flex;gap:8px;margin-top:12px}
 .pksheet .pkact .btn{flex:1}
-.sz4{display:flex;flex-direction:column;gap:5px;margin:2px 0 10px}
-.sz4 span{display:flex;align-items:center;justify-content:space-between;background:#F2F6FE;border:1px solid #DCE6F8;border-radius:8px;padding:4px 11px}
-.sz4 span i{font-size:11px;color:var(--ink3);font-style:normal}
-.sz4 span b{font-size:15px;color:var(--brand);letter-spacing:.1em}
+.sz4{display:flex;gap:6px;margin:4px 0 10px}
+.sz4 .c{flex:1;display:flex;flex-direction:column;align-items:center;background:#F2F6FE;border:1px solid #DCE6F8;border-radius:10px;padding:6px 0 7px}
+.sz4 .c i{font-size:10.5px;color:var(--ink3);font-style:normal;margin-bottom:4px}
+.sz4 .c b{font-size:20px;line-height:1.16;color:var(--brand);font-weight:600}
+.sz4 .c.szx{background:#EAF1FF}
 .sz4 span.szx{background:#EAF1FF}
 .zy{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:2px 0 0}
 .zy table{border-collapse:collapse;width:100%;min-width:330px;table-layout:fixed}
@@ -2845,6 +2846,12 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
     return { y: ly, m: i, d: offset+1, leap: isLeap };
   }
 
+  function sizhuCols(b){
+    return ['年','月','日','时'].map(function(t,i){
+      const gz = b.pillars[i].gz || '';
+      return '<div class="c"><i>' + t + '柱</i><b>' + gz.charAt(0) + '</b><b>' + gz.charAt(1) + '</b></div>';
+    }).join('') + '<div class="c szx"><i>时辰</i><b>' + b.pillars[3].zhi + '</b><b>时</b></div>';
+  }
   function sizhuLabel(b){
     return ['年','月','日','时'].map(function(t,i){ return t + b.pillars[i].gz; }).join('　')
       + '（' + b.pillars[3].zhi + '时）';
@@ -3292,9 +3299,7 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       html: `
       <div class="block">
         <div class="block-hd"><b>局</b><em>${sizhuLabel(b)}</em></div>
-        <div class="sz4">${['年','月','日','时'].map(function(t,i){
-          return '<span><i>'+t+'柱</i><b>'+b.pillars[i].gz+'</b></span>';
-        }).join('')}<span class="szx"><i>时辰</i><b>${b.pillars[3].zhi}时</b></span></div>
+        <div class="sz4">${sizhuCols(b)}</div>
         <div class="pan-kv">
           <div>局式<b>${q.juText}${q.yin?(' · '+q.lunar):(' · '+q.jq+q.yuan)}</b></div>
           <div>定局<b>${q.dingju || ('拆补法 · ' + q.jq + q.yuan)}</b></div>
@@ -3665,9 +3670,7 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
         const q = qimenYin({y:o.y,m:o.m,d:o.d,h:o.h,mi:o.mi});
         const qHtml = '<div class="block" id="panQmInline">'
           + '<div class="block-hd"><b>阴盘奇门</b><em>按出生时辰起局 · ' + q.juText + '</em></div>'
-          + '<div class="sz4">' + ['年','月','日','时'].map(function(t,i){
-              return '<span><i>'+t+'柱</i><b>'+r.b.pillars[i].gz+'</b></span>';
-            }).join('') + '<span class="szx"><i>时辰</i><b>' + r.b.pillars[3].zhi + '时</b></span></div>'
+          + '<div class="sz4">' + sizhuCols(r.b) + '</div>'
           + '<div class="zy">' + ziyunGrid(q) + '</div>'
           + '<div class="block-hd" style="margin:12px 0 6px"><b style="font-size:12.5px">大运</b><em>起运 ' + (r.dy.list[0] ? r.dy.list[0].from : '') + ' 岁 · 每步十年</em></div>'
           + '<div class="dystrip">' + r.dy.list.map(function(d){
