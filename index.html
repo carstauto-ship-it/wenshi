@@ -383,6 +383,42 @@ ul,ol{list-style:none}
 .dy-scroll::-webkit-scrollbar{height:0}
 .dy{flex:0 0 76px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center}
 .dy b{display:block;font-family:var(--serif);font-size:17px;color:var(--ink);line-height:1.3}
+.dy i.ag{color:var(--ink3);letter-spacing:.02em}
+.wtab{width:100%;border-collapse:collapse;font-size:12px;margin:2px 0 6px}
+.wtab th{font-weight:400;color:var(--ink3);text-align:left;padding:5px 4px;border-bottom:1px solid var(--line);font-size:11px}
+.wtab td{padding:5px 4px;border-bottom:1px dashed #EFF1F5;font-family:var(--serif);color:var(--ink2)}
+.wtab td:nth-child(4),.wtab td:nth-child(5){text-align:right}
+.v-zh{color:#1E6FD9}
+.v-sn{color:#C2412D}
+.wsum{font-size:13px;color:var(--ink2);margin:2px 0 6px;line-height:1.7}
+.wsum b{font-family:var(--serif)}
+.lnref{font-size:11.5px;color:var(--ink-3,var(--ink3));line-height:1.7;margin:2px 0 8px}
+.lnref b{font-family:var(--serif);color:var(--ink)}
+.lnlist{display:flex;flex-direction:column;gap:8px}
+.lnc{border:1px solid var(--line);border-radius:11px;padding:9px 11px;background:#fff}
+.lnc.good{border-color:#C9DDFF;background:#F8FBFF}
+.lnc.bad{border-color:#F3D2C9;background:#FFFAF8}
+.lnh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.lnh b{font-family:var(--serif);font-size:15px;color:var(--ink)}
+.lnh i{font-style:normal;font-size:11px;color:var(--ink3)}
+.lnh u{text-decoration:none;margin-left:auto;font-size:11px;color:var(--muted);background:var(--bg);border-radius:6px;padding:1px 7px}
+.lnr{margin-top:6px;display:flex;flex-direction:column;gap:3px}
+.lnr span{font-size:11.5px;line-height:1.6;color:var(--ink2)}
+.lnr .r-合会{color:#1E6FD9}
+.lnr .r-冲,.lnr .r-刑{color:#C2412D}
+.lnr .r-合{color:#12796B}
+.lnr .r-透干{color:#8A5A00}
+.lnr .r-害,.lnr .r-破{color:#6B5B45}
+.lnr .r-none{color:var(--muted)}
+.zy table td.clk{cursor:pointer}
+.zy table td.clk:active{background:#EEF4FF}
+.xg{font-size:12.5px;color:var(--ink2);line-height:1.7;margin:1px 0}
+.xg span{color:var(--ink3);margin-right:8px;font-size:11.5px}
+.xr{display:flex;gap:8px;align-items:baseline;padding:7px 0;border-bottom:1px dashed #EFF1F5;font-size:12.5px;line-height:1.6}
+.xr em{font-style:normal;flex:0 0 46px;color:var(--ink3);font-size:11px}
+.xr b{font-family:var(--serif);color:var(--ink);font-size:13.5px;flex:0 0 auto}
+.xr span{color:var(--ink2);flex:1}
+.xsum{margin:10px 0 0;font-size:12.5px;line-height:1.75;color:var(--ink2);background:var(--bg);border-radius:9px;padding:9px 11px}
 .dy i{display:block;font-style:normal;font-size:9.5px;color:var(--muted);margin-top:2px;white-space:nowrap}
 .dy u{display:block;text-decoration:none;font-size:10px;margin-top:4px;padding:1px 0;border-radius:6px}
 .dy.good u{background:#EAF7F1;color:var(--ok)}
@@ -2246,39 +2282,51 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
     return w;
   }
 
-  // 身强身弱：得令 40 / 得地 30 / 得势 30 的粗判
+  // 身强身弱：本门百分制得分法
+  // 位权重：年干 8、年支 4、月干 12、月令(月支) 40、日支 12、时干 12、时支 12 ＝ 100
+  // 生我（印）、同我（比劫）记正分（助）；克我（官杀）、我克（财）、我生（食伤）记负分（损）
+  // 助、损分列比较，不相减；助占九成以上或不足一成论从格。此法不看藏干。
+  const POSW = [['年干', 0, 'gan', 8], ['年支', 0, 'zhi', 4], ['月干', 1, 'gan', 12], ['月令', 1, 'zhi', 40], ['日支', 2, 'zhi', 12], ['时干', 3, 'gan', 12], ['时支', 3, 'zhi', 12]];
+  const ZHU_SS = { 比肩: 1, 劫财: 1, 正印: 1, 偏印: 1 };
   function strength(p) {
     const me = GAN_WX[p[2].gan];
     const sheng = { 木: '水', 火: '木', 土: '火', 金: '土', 水: '金' }[me];
-    let score = 0;
-    const branchWx = ZHI_WX[p[1].zhi];
-    if (branchWx === me) score += 40; else if (branchWx === sheng) score += 28; else score += 6;
-    let di = 0;
-    [0, 2, 3].forEach(function (i) { if (ZHI_WX[p[i].zhi] === me) di += 10; else if (ZHI_WX[p[i].zhi] === sheng) di += 6; });
-    score += Math.min(30, di);
-    let shi = 0;
-    [0, 1, 3].forEach(function (i) {
-      const wx = GAN_WX[p[i].gan];
-      if (wx === me) shi += 7; else if (wx === sheng) shi += 5;
+    const dayGan = p[2].gan;
+    let zhu = 0, sun = 0;
+    const rows = POSW.map(function (it) {
+      const pos = it[0], i = it[1], kind = it[2], w = it[3];
+      const ch = kind === 'gan' ? p[i].gan : p[i].zhi;
+      const ss = kind === 'gan' ? shishen(dayGan, ch) : shishen(dayGan, p[i].cang[0]);
+      const val = ZHU_SS[ss] ? w : -w;
+      if (val > 0) zhu += w; else sun += w;
+      return { pos: pos, ch: ch, ss: ss, w: w, val: val };
     });
-    score += Math.min(30, shi);
-    let label;
-    if (score >= 68) label = '偏强'; else if (score >= 52) label = '中和偏强'; else if (score >= 40) label = '中和'; else if (score >= 28) label = '中和偏弱'; else label = '偏弱';
-    return { score: Math.round(score), label: label, me: me, sheng: sheng };
+    const pct = Math.round(zhu * 10) / 10;
+    let label, cong = false;
+    if (pct >= 90) { label = '从强'; cong = true; }
+    else if (pct >= 60) label = '身强';
+    else if (pct >= 50) label = '偏强';
+    else if (pct >= 40) label = '偏弱';
+    else if (pct > 10) label = '身弱';
+    else { label = '从弱'; cong = true; }
+    return { score: Math.round(zhu), sun: Math.round(sun), pct: pct, label: label, cong: cong, rows: rows, me: me, sheng: sheng };
   }
 
   function xiyong(st, wz) {
     const rank = Object.keys(wz).sort(function (a, b) { return wz[b] - wz[a]; });
-    const strong = st.score >= 52;
+    const strong = (st.pct == null ? st.score : st.pct) >= 50;
     const cai = WX_KE[st.me];
     const guan = Object.keys(WX_KE).filter(function (k) { return WX_KE[k] === st.me; })[0];
     const shishang = WX_SHENG[st.me];
     const yin = st.sheng;
     let good, bad;
-    if (strong) { good = [cai, guan, shishang]; bad = [st.me, yin]; }
+    if (st.cong) {
+      if (st.pct >= 90) { good = [st.me, yin]; bad = [cai, guan, shishang]; }
+      else { good = [cai, guan, shishang]; bad = [st.me, yin]; }
+    } else if (strong) { good = [cai, guan, shishang]; bad = [st.me, yin]; }
     else { good = [yin, st.me]; bad = [cai, guan, shishang]; }
     const lack = rank.filter(function (k) { return wz[k] <= 1; });
-    return { strong: strong, good: good, bad: bad, lack: lack, rank: rank };
+    return { strong: strong, cong: !!st.cong, good: good, bad: bad, lack: lack, rank: rank };
   }
 
   /* ---------- 大运 ---------- */
@@ -2562,11 +2610,12 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
     癸:['阴水，雨露之润','内秀，感知力强，能在无声处看明白事；忍得住，也藏得住。弱点是忧思重，动力多来自压力而非欲望。']
   };
   const STR_TALK = {
-    '偏强':'底子厚，扛得住事，走"输出与担当"的路线最顺：多做、多负责、多把资源投出去。怕的是硬碰硬与加杠杆，越补越堵。',
-    '中和偏强':'结构偏旺但未到极端，能担事也能收手，顺势多用财、官、食伤即顺；忌与人争一口气。',
-    '中和':'五行大致均衡，属于"随运而动"的盘：大运给什么就吃什么，选对环境比选对方法更重要。',
-    '中和偏弱':'底气稍欠，宜借力：结伴、跟对平台、找靠山，比自己单打独斗有效。忌逞强接超出能力的事。',
-    '偏弱':'承受力有限，最忌高杠杆与硬扛。走"生扶"路线：稳守、蓄力、找印星（长辈、学历、平台、房产）托底，一步一台阶反而走得远。'
+    '从强':'助占九成以上，作从强（专旺）看：顺势用本气与印，硬去克泄反而伤身；这类盘人生弹性大，成败多系于大运是否顺着本气走。',
+    '身强':'底子厚，扛得住事，走"输出与担当"的路线最顺：多做、多负责、多把资源投出去（食伤、财、官杀为用）。怕的是硬碰硬与加杠杆，越补越堵。',
+    '偏强':'结构偏旺但未到极端，能担事也能收手，顺势多用财、官、食伤即顺；忌与人争一口气、忌再加印比。',
+    '偏弱':'底气稍欠，宜借力：结伴、跟对平台、找靠山（印比托底），比自己单打独斗有效。忌逞强接超出能力的事、忌高杠杆。',
+    '身弱':'承受力有限，最忌硬扛。走"生扶"路线：稳守、蓄力、找印星（长辈、学历、平台、房产）与比劫（伙伴、同辈）托底，一步一台阶反而走得远。',
+    '从弱':'助不足一成，作从弱看：随克泄耗之势走，最忌硬扶印比；顺势借平台的力、借外面的势，比自己使力有效。'
   };
   const WX_FIELD = {
     木:'教育出版、文化内容、医药保健、木作家居、服装纺织、农林园艺',
@@ -2582,10 +2631,84 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
                    '七杀':'七杀格','正官':'正官格','偏印':'偏印格','正印':'正印格'};
   const CHONG = [['子','午'],['丑','未'],['寅','申'],['卯','酉'],['辰','戌'],['巳','亥']];
   const HE6  = [['子','丑'],['寅','亥'],['卯','戌'],['辰','酉'],['巳','申'],['午','未']];
+  const SANHE_G = [{z:['申','子','辰'],w:'水'},{z:['亥','卯','未'],w:'木'},{z:['寅','午','戌'],w:'火'},{z:['巳','酉','丑'],w:'金'}];
+  const SANHUI_G = [{z:['寅','卯','辰'],w:'木'},{z:['巳','午','未'],w:'火'},{z:['申','酉','戌'],w:'金'},{z:['亥','子','丑'],w:'水'}];
+  const XING3_G = [{z:['寅','巳','申'],n:'寅巳申三刑'},{z:['丑','戌','未'],n:'丑戌未三刑'}];
+  const XING_P = [['寅','巳'],['巳','申'],['寅','申'],['丑','戌'],['戌','未'],['丑','未'],['子','卯']];
+  const ZIXING = ['辰','午','酉','亥'];
+  const HAI_P = [['子','未'],['丑','午'],['寅','巳'],['卯','辰'],['申','亥'],['酉','戌']];
+  const PO_P  = [['子','酉'],['丑','辰'],['寅','亥'],['卯','午'],['巳','申'],['未','戌']];
+  const GANHE_P = [['甲','己'],['乙','庚'],['丙','辛'],['丁','壬'],['戊','癸']];
   const HEXING = {'甲':'己','己':'甲','乙':'庚','庚':'乙','丙':'辛','辛':'丙','丁':'壬','壬':'丁','戊':'癸','癸':'戊'};
   const pair = (a,b,list)=>list.some(p=>(p[0]===a&&p[1]===b)||(p[1]===a&&p[0]===b));
   const WX_SHENG = {木:'火',火:'土',土:'金',金:'水',水:'木'};
   const WX_KE = {木:'土',土:'水',水:'火',火:'金',金:'木'};
+  /* 某一年（流年干支）与本命四柱＋大运的刑冲破害、三合三会、透干（只列与流年有关的） */
+  function yearRel(P, step, gz){
+    const src = [
+      {z:P[0].zhi, s:'年支'}, {z:P[1].zhi, s:'月支'}, {z:P[2].zhi, s:'日支'}, {z:P[3].zhi, s:'时支'},
+      {z:step.zhi, s:'大运'}, {z:gz[1], s:'流年'}
+    ];
+    const out = [];
+    const withNian = function(arr){ return arr.some(function(x){ return x.s==='流年'; }); };
+    const lab = function(hit){
+      const m = {};
+      hit.forEach(function(x){
+        if(!m[x.z] || x.s==='流年' || (x.s==='大运' && m[x.z] !== '流年')) m[x.z] = x.s;
+      });
+      return Object.keys(m).map(function(z){ return z + '(' + m[z] + ')'; }).join('＋');
+    };
+    const uniq = function(hit){ const a=[]; hit.forEach(function(x){ if(a.indexOf(x.z)<0) a.push(x.z); }); return a; };
+    /* 三合／三会（须见流年才列，免得每年重复） */
+    [['三合', SANHE_G], ['三会', SANHUI_G]].forEach(function(set){
+      set[1].forEach(function(g){
+        const hit = src.filter(function(x){ return g.z.indexOf(x.z)>=0; });
+        if(!withNian(hit)) return;
+        const zs = uniq(hit);
+        const half = set[0]==='三合' ? '半合' : '半会';
+        if(zs.length === 3) out.push({k:'合会', w:4, t: zs.join('') + set[0] + '成' + g.w + '局（' + lab(hit) + '）'});
+        else if(zs.length === 2) out.push({k:'合会', w:1, t: zs.join('') + half + g.w + '（' + lab(hit) + '）'});
+      });
+    });
+    /* 三刑 / 自刑 */
+    XING3_G.forEach(function(g){
+      const hit = src.filter(function(x){ return g.z.indexOf(x.z)>=0; });
+      if(withNian(hit) && uniq(hit).length === 3) out.push({k:'刑', w:3, t: g.n + '（' + lab(hit) + '）'});
+    });
+    const zx = {};
+    src.forEach(function(x){ if(ZIXING.indexOf(x.z)>=0) zx[x.z] = (zx[x.z]||0) + 1; });
+    Object.keys(zx).forEach(function(z){ if(zx[z] >= 2) out.push({k:'刑', w:2, t: z + z + '自刑'}); });
+    /* 两两：冲／合／刑／害／破（只算沾流年的） */
+    for(let i=0;i<src.length;i++){
+      for(let j=i+1;j<src.length;j++){
+        const a = src[i], b = src[j];
+        if(a.s !== '流年' && b.s !== '流年') continue;
+        const tag = a.z + '(' + a.s + ')／' + b.z + '(' + b.s + ')';
+        if(pair(a.z, b.z, CHONG)) out.push({k:'冲', w:2, t: tag + ' 相冲'});
+        else if(pair(a.z, b.z, HE6)) out.push({k:'合', w:2, t: tag + ' 六合'});
+        else if(pair(a.z, b.z, XING_P)) out.push({k:'刑', w:1, t: tag + ' 相刑'});
+        else if(pair(a.z, b.z, HAI_P)) out.push({k:'害', w:1, t: tag + ' 相害'});
+        else if(pair(a.z, b.z, PO_P)) out.push({k:'破', w:1, t: tag + ' 相破'});
+      }
+    }
+    /* 天干：透干重现／天干五合（只算沾流年的） */
+    const gsrc = [
+      {g:P[0].gan, s:'年干'}, {g:P[1].gan, s:'月干'}, {g:P[2].gan, s:'日干'}, {g:P[3].gan, s:'时干'},
+      {g:step.gan, s:'大运'}, {g:gz[0], s:'流年'}
+    ];
+    for(let i=0;i<gsrc.length;i++){
+      for(let j=i+1;j<gsrc.length;j++){
+        const a = gsrc[i], b = gsrc[j];
+        if(a.s !== '流年' && b.s !== '流年') continue;
+        if(pair(a.g, b.g, GANHE_P)) out.push({k:'透干', w:2, t: a.g + '(' + a.s + ')合' + b.g + '(' + b.s + ')'});
+        else if(a.g === b.g) out.push({k:'透干', w:1, t: a.g + '(' + a.s + ')与' + b.g + '(' + b.s + ')同干重现'});
+      }
+    }
+    const seen = {}, list = [];
+    out.sort(function(a,b){ return b.w - a.w; }).forEach(function(x){ if(!seen[x.t]){ seen[x.t] = 1; list.push(x); } });
+    return list;
+  }
+
   const GONG_WX = {1:'水',2:'土',3:'木',4:'木',5:'土',6:'金',7:'金',8:'土',9:'火'};
   const GONG_NAME = {1:'坎一',2:'坤二',3:'震三',4:'巽四',5:'中五',6:'乾六',7:'兑七',8:'艮八',9:'离九'};
   const GONG_DIR = {1:'北',2:'西南',3:'东',4:'东南',5:'中',6:'西北',7:'西',8:'东北',9:'南'};
@@ -2634,25 +2757,35 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       return `<div class="r"><span>${k}</span><div class="tr"><i class="wx-${k}" style="width:${Math.round(wz[k]/maxW*100)}%"></i></div><em>${wz[k]}</em></div>`;
     }).join('');
 
-    /* 大运 */
+    /* 大运：起运年份按「出生日 + 到节天数」精算，每步十年 */
+    const bT = Date.UTC(o.y, o.m - 1, o.d);
+    const dyYr = function (d) { return new Date(bT + d.from * 365.2425 * 86400000).getUTCFullYear(); };
     const dyHTML = dy.list.map(function(d){
       const g1 = E.shishen(dayGan, d.gan);
       const good = (xy.good.indexOf(E.GAN_WX[d.gan])>=0) || (xy.good.indexOf(E.ZHI_WX[d.zhi])>=0);
       const bad  = (xy.bad.indexOf(E.GAN_WX[d.gan])>=0) && (xy.bad.indexOf(E.ZHI_WX[d.zhi])>=0);
       const cls = bad ? 'bad' : (good ? 'good' : 'mid');
       const lab = bad ? '费力' : (good ? '顺' : '平');
-      return `<div class="dy ${cls}" data-dyi="${d.i}" role="button" tabindex="0"><b>${d.gz}</b><i>${d.from}–${d.to}岁</i><i>${g1}</i><u>${lab}</u></div>`;
+      return `<div class="dy ${cls}" data-dyi="${d.i}" role="button" tabindex="0"><i class="ag">${d.from}–${d.to}岁</i><b>${d.gz}</b><i>${dyYr(d)} 年起</i><u>${lab}</u></div>`;
     }).join('');
 
-    /* 流年 */
+    /* 流年：每一年都跟大运、本命四柱摆在一起看 */
     const nowY = new Date().getFullYear();
+    const gzNow = E.liunian(nowY);
     const ln = [];
     for(let i=0;i<6;i++){
-      const y = nowY + i, gz = E.liunian(y);
+      const y = nowY + i, gz = E.liunian(y), age = y - o.y;
+      const step = dy.list.filter(d=>age >= Math.floor(d.from) && age < Math.ceil(d.to))[0] || dy.list[dy.list.length-1];
       const g1 = E.shishen(dayGan, gz[0]);
       const good = xy.good.indexOf(E.GAN_WX[gz[0]])>=0 || xy.good.indexOf(E.ZHI_WX[gz[1]])>=0;
       const bad = xy.bad.indexOf(E.GAN_WX[gz[0]])>=0 && xy.bad.indexOf(E.ZHI_WX[gz[1]])>=0;
-      ln.push(`<div class="dy ${bad?'bad':good?'good':'mid'}" data-lny="${y}" role="button" tabindex="0"><b>${gz}</b><i>${y}</i><i>${g1}</i><u>${bad?'紧':good?'顺':'平'}</u></div>`);
+      const rel = yearRel(P, step, gz).slice(0, 6);
+      ln.push(`<div class="lnc ${bad?'bad':good?'good':'mid'}" data-lny="${y}" role="button" tabindex="0">
+        <div class="lnh"><b>${y} ${gz}</b><i>${age} 岁 · 走 ${step.gz} 大运</i><u>${g1}</u></div>
+        <div class="lnr">${rel.length
+          ? rel.map(x=>`<span class="r-${x.k}">${x.k}｜${x.t}</span>`).join('')
+          : '<span class="r-none">与本命、大运没有明显的刑冲合会，属于平顺之年</span>'}</div>
+      </div>`);
     }
 
     /* 断语 */
@@ -2779,7 +2912,8 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
         <div class="sizhu">${szHTML}</div>
         <div class="pan-kv">
           <div>日元<b>${dayGan}${E.GAN_WX[dayGan]}（${yyYin}干）</b></div>
-          <div>身强弱<b>${st.label} · ${st.score}分</b></div>
+          <div>身强弱<b>${st.label} · 助${st.score}／损${st.sun}</b></div>
+          <div>现在<b>${E.liunian(curY)} 流年 · ${cur.gz} 大运</b></div>
           <div>喜用<b>${xy.good.join('、')}</b></div>
           <div>忌<b>${xy.bad.join('、')}</b></div>
         </div>
@@ -2794,9 +2928,21 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       </div>
 
       <div class="block">
+        <div class="block-hd"><b>旺衰打分</b><em>本门百分制 · 助损分列</em></div>
+        <table class="wtab">
+          <thead><tr><th>位置</th><th>干支</th><th>十神</th><th>权重</th><th>分值</th></tr></thead>
+          <tbody>${st.rows.map(function(r){
+            return `<tr><td>${r.pos}</td><td>${r.ch}</td><td>${r.ss}</td><td>${r.w}</td><td class="${r.val>0?'v-zh':'v-sn'}">${r.val>0?'+':''}${r.val}</td></tr>`;
+          }).join('')}</tbody>
+        </table>
+        <p class="wsum">助（印·比劫）<b class="v-zh">${st.score}</b> ／ 损（食伤·财·官杀）<b class="v-sn">${st.sun}</b>　助占 <b>${st.pct}%</b> → <b>${st.label}</b>${st.cong?'（从格）':''}</p>
+        <p class="pan-note">年干 8、年支 4、月干 12、月令 40、日支 12、时干 12、时支 12，合计 100。生我、同我记正分；克我、我克、我生记负分。助、损分列比较，不相减；助占九成以上或不足一成论从格。此法不看藏干，燥土抱火一类需二次修正。</p>
+      </div>
+
+      <div class="block">
         <div class="block-hd"><b>断语</b><em>按子平法推演</em></div>
         <div class="pread"><h4>日主与性格</h4><p><b>${dayGan}${GAN_TALK[dayGan][0]}</b>。${GAN_TALK[dayGan][1]}</p></div>
-        <div class="pread"><h4>强弱与取舍</h4><p>${st.label}（${st.score} 分）。${STR_TALK[st.label]} 喜 <b>${xy.good.join('、')}</b>，忌 <b>${xy.bad.join('、')}</b>${xy.lack.length?`；盘中 ${xy.lack.join('、')} 偏少，遇这些年份容易感觉"差一口气"`:''}。</p></div>
+        <div class="pread"><h4>强弱与取舍</h4><p>${st.label}（助 ${st.score} ／ 损 ${st.sun}，助占 ${st.pct}%${st.cong?'，论从格':''}）。${STR_TALK[st.label]} 喜 <b>${xy.good.join('、')}</b>，忌 <b>${xy.bad.join('、')}</b>${xy.lack.length?`；盘中 ${xy.lack.join('、')} 偏少，遇这些年份容易感觉"差一口气"`:''}。</p></div>
         <div class="pread"><h4>格局</h4><p>月令本气为 <b>${ge}</b>，取 <b>${geName}</b>${tou?'，且透于干上，格清而有担当，成事多在这一路上':'，未透干，成格要看大运能不能把它托起来'}。财 ${cai.n}、官 ${guan.n}、印 ${yin.n}、食伤 ${shi.n}、比劫 ${rich.n}（含藏干计半分）。</p></div>
         <div class="pread"><h4>学业与才华</h4><p>${xue}</p></div>
         <div class="pread"><h4>婚姻与感情</h4><p>${love}</p></div>
@@ -2807,15 +2953,16 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       </div>
 
       <div class="block">
-        <div class="block-hd"><b>大运</b><em>每步十年 · 左右滑动</em></div>
+        <div class="block-hd"><b>大运</b><em>起运 ${dy.list[0] ? dy.list[0].from : ''} 岁（${dy.list[0] ? dyYr(dy.list[0]) : ''} 年）· 每步十年</em></div>
         <div class="dy-scroll">${dyHTML}</div>
         <p class="dy-tip">点任一步，看这一步的用法</p>
         <div class="pdetail" id="dyDetail"></div>
       </div>
 
       <div class="block">
-        <div class="block-hd"><b>流年</b><em>未来六年</em></div>
-        <div class="dy-scroll">${ln.join('')}</div>
+        <div class="block-hd"><b>流年 · 与大运同看</b><em>未来六年 · 刑冲破害与合会</em></div>
+        <p class="lnref">本命 ${P.map(p=>p.gz).join('　')}　｜　现在第 ${cur.i} 步 <b>${cur.gz}</b>（${cur.from}–${cur.to} 岁）　｜　${curY} 年 <b>${gzNow}</b>（${E.shishen(dayGan, gzNow[0])}）</p>
+        <div class="lnlist">${ln.join('')}</div>
         <p class="dy-tip">点任一年，下面流月跟着换年</p>
         <div class="pdetail" id="lnDetail"></div>
         <div class="block-hd" style="margin:14px 0 8px"><b style="font-size:12.5px" id="lnMonHd">${curY} 年流月</b><em id="lnMonSub">${E.liunian(curY)} 年 · 寅月起</em></div>
@@ -2823,7 +2970,7 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
           const sg = E.shishen(dayGan, m.gan);
           return `<div class="mo"><b>${m.gan}${m.zhi}</b><i>${['正','二','三','四','五','六','七','八','九','十','冬','腊'][i]}月</i><i>${sg}</i></div>`;
         }).join('')}</div>
-        <p class="pan-note">盘面按传统子平法规则推演：节气、换日、起运都按分钟精算；身强弱与喜用为简法打分，作方向参考，具体的取舍与时机仍需当面拆。</p>
+        <p class="pan-note">盘面按传统子平法规则推演：节气、换日、起运都按分钟精算；身强弱按本门百分制（助／损分列）直出，喜用随之而定，作方向参考，具体的取舍与时机仍需当面拆。</p>
         <button class="btn line wide" data-pan-copy="bazi">复制盘面文字，发给客服也行</button>
       </div>
 
@@ -2930,7 +3077,7 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       const dg = (q.diPan && q.diPan[g]) || '';
       const yg = (q.yinGan && q.yinGan[g]) || '';
       const ygTag = yg ? '<span class="yg">引' + yg + '</span>' : '';
-      return '<td>' + ygTag + gk +
+      return '<td data-g="' + g + '" class="clk">' + ygTag + gk +
         '<div class="l1"><b class="gs" title="' + godFull + '">' + god + '</b>' + ziyunTags(q, g) + '</div>' +
         '<div class="l2"><b>' + tg + '</b><i class="csi">' + csOf(tg, g) + '</i>　' + star + '</div>' +
         '<div class="l3"><b>' + dg + '</b><i class="csi">' + csOf(dg, g) + '</i>　' + door + '</div>'
@@ -3077,6 +3224,81 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       compStar: '', compStem: diPan[5] || '', voidZhi: voidZhi, horse: horse, flags: flags,
       yinGan: yinGan, cs: cs, csTag: csTag, monthZhi: monthZhi
     };
+  }
+
+  /* ---------- 宫位象意（点宫弹出） ---------- */
+  const PALACE_XIANG = {
+    1:{n:'坎一宫', d:'正北', wx:'水', p:'中男、次子、水上讨生活的人', body:'肾、泌尿、耳、血、生殖', th:'水、江河、流动之物、暗处、酒、鱼、车船、洼地', act:'险中求、暗中走、智谋与算计'},
+    2:{n:'坤二宫', d:'西南', wx:'土', p:'母亲、老妇、大众、乡下人', body:'脾胃、腹、肌肉、皮肤', th:'田土、房产、布帛、车辆、仓储、平地', act:'承载、顺、慢、众人之事'},
+    3:{n:'震三宫', d:'正东', wx:'木', p:'长男、长子、司机、军警', body:'肝、足、神经、声带', th:'动、车、雷、竹木、音响、机械', act:'起动、发令、惊动、快'},
+    4:{n:'巽四宫', d:'东南', wx:'木', p:'长女、僧尼、文书人、跑动的人', body:'胆、股、气管、肠道', th:'风、文书、票据、绳索、旅游、香火、长物', act:'进退不定、来回、传话'},
+    6:{n:'乾六宫', d:'西北', wx:'金', p:'父亲、老人、领导、男主人', body:'头、肺、骨、右腿', th:'官贵、公门、金银、圆物、大城市、高处', act:'决断、号令、显贵、刚'},
+    7:{n:'兑七宫', d:'正西', wx:'金', p:'少女、小女儿、口才人、教师', body:'口、肺、齿、喉', th:'金属、口舌、娱乐、饮食、破损之物、缺器', act:'说、辩、破损、喜庆'},
+    8:{n:'艮八宫', d:'东北', wx:'土', p:'少男、小儿子、僧道、守业人', body:'手、指、背、脾胃', th:'山、石、田产、坟、储藏、静止之物、门', act:'止、守、阻、半途'},
+    9:{n:'离九宫', d:'正南', wx:'火', p:'中女、次女、文人、演艺', body:'心、眼、血压、小肠', th:'火、电、文书、证书、画面、红色之物、光亮', act:'显、快、明、外扬'}
+  };
+  const FLAG_T = {
+    击刑:'击刑——主刑罚、内耗、伤损，事容易被压住或起纠纷，身上看对应部位',
+    入墓:'入墓——干入墓，事入暗处、进展看不出来，宜收不宜放，办理偏慢',
+    门破:'门破（门克宫）——门与宫不合，推行费力、易被卡被否，宜借人代手',
+    空亡:'空亡——落空、白忙，事不实或延后，要多找一层依托才见动静'
+  };
+  function palaceXiang(q, g){
+    const P = PALACE_XIANG[g];
+    if(!P) return '<p class="pan-note">中五无宫，符号寄坤二宫。</p>';
+    const godFull = (q.gods && q.gods[g]) || '';
+    const star = (q.tianStar && q.tianStar[g]) || '';
+    const door = (q.doors && q.doors[g]) || '';
+    const tg = (q.tianGan && q.tianGan[g]) || '';
+    const dg = (q.diPan && q.diPan[g]) || '';
+    const yg = (q.yinGan && q.yinGan[g]) || '';
+    const f = (q.flags && q.flags[g]) || [];
+    const kong = (q.voidZhi||[]).indexOf(GONG_ZHI[g]) >= 0 || f.indexOf('空亡') >= 0;
+    const horse = !!(q.horse && ZHI2GONG[q.horse] === g);
+    const zs = GONG_ZHI_ARR[g] || [];
+    const csTxt = tg ? zs.map(function(z){ return z + '·' + E.changsheng(tg, z); }).join('／') : '';
+    const gj = gejuOf(tg, dg);
+    const rows = [];
+    if(godFull) rows.push(['八神', godFull, GOD_T[godFull] || GOD_T[godFull.replace('腾','螣')] || '']);
+    if(star) rows.push(['九星', star, STAR_T[star] || '']);
+    if(door) rows.push(['八门', door, (DOOR_T[door]||'') + '（' + (DOOR_G[door]>=1.5 ? '吉门，事有生机' : DOOR_G[door]<0 ? '凶门，硬做代价大' : '平门，随人与时机') + '）']);
+    if(tg) rows.push(['天盘干', tg, (GAN_XIANG[tg]||'') + (csTxt ? '；' + csTxt : '')]);
+    if(dg) rows.push(['地盘干', dg, GAN_XIANG[dg] || '']);
+    if(yg) rows.push(['引干', '引' + yg, (GAN_XIANG[yg]||'') + '（暗藏那一层：暗助或暗耗）']);
+    if(gj) rows.push(['格局', gj[0], gj[1]]);
+    f.forEach(function(x){ if(FLAG_T[x]) rows.push(['四害', x, FLAG_T[x]]); });
+    if(kong && f.indexOf('空亡') < 0) rows.push(['空亡', '空', FLAG_T['空亡']]);
+    if(horse) rows.push(['马星', '马', '马星临宫——主走动、变动、远行，事情会动起来']);
+
+    const tone = door
+      ? (DOOR_G[door] >= 1.5 ? '门星神站得住，这一路本身有生路，可以把事摆到这里谈'
+        : DOOR_G[door] < 0 ? '门不吉，硬推的代价大，宜换方式、换人、换个入口'
+        : '不喜不忌，成不成看人和时机')
+      : '中五无门，随寄宫论';
+    const role = (g === q.fuLand ? '值符落此宫——主事之权在这里，是拍板的人所在；' : '')
+      + (g === q.shiLand ? '值使落此宫——过程从这里走完，事由这一头推动；' : '');
+    const hai = f.length ? '四害：' + f.join('、') + '。' : '';
+
+    return '<h4>' + P.n + ' · ' + P.d + ' · ' + P.wx + '</h4>'
+      + '<div class="xg"><span>人物</span>' + P.p + '</div>'
+      + '<div class="xg"><span>身体</span>' + P.body + '</div>'
+      + '<div class="xg"><span>物象</span>' + P.th + '</div>'
+      + '<div class="xg"><span>事象</span>' + P.act + '</div>'
+      + rows.map(function(r){ return '<div class="xr"><em>' + r[0] + '</em><b>' + r[1] + '</b><span>' + r[2] + '</span></div>'; }).join('')
+      + '<p class="xsum">' + role + tone + '。' + hai + '</p>';
+  }
+  function bindPalaceClicks(el){
+    if(!el || el.__pc) return;
+    el.__pc = 1;
+    el.addEventListener('click', function(e){
+      const td = e.target.closest('td[data-g],.pg[data-g]');
+      if(!td || !el.__q) return;
+      const g = parseInt(td.getAttribute('data-g'), 10);
+      if(!g || !PALACE_XIANG[g]) return;
+      Q('#sheetTitle').textContent = '宫位象意';
+      Q('#sheetBody').innerHTML = palaceXiang(el.__q, g);
+      showSheet();
+    });
   }
 
   /* ---------- 奇门：盘面 ---------- */
@@ -3327,6 +3549,20 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
         : `<p class="pan-note">未来十二天没有明显的填实／马星／冲宫窗口，说明这一局要往后放，等换局再说。</p>`}
     </div>`;
 
+    /* 命盘：接大运条（年龄 / 大运 / 起始年） */
+    let dyBody = '';
+    if(panType === 'ming'){
+      const dy = E.dayun(b, {y:o.y,m:o.m,d:o.d,h:o.h,mi:o.mi}, o.gender || '男');
+      const bTy = Date.UTC(o.y, o.m - 1, o.d);
+      const yrOf = function(d){ return new Date(bTy + d.from * 365.2425 * 86400000).getUTCFullYear(); };
+      const ageNow = new Date().getFullYear() - o.y;
+      dyBody = '<div class="block-hd" style="margin:12px 0 6px"><b style="font-size:12.5px">大运</b><em>起运 ' + dy.list[0].from + ' 岁（' + yrOf(dy.list[0]) + ' 年）· 每步十年</em></div>'
+        + '<div class="dystrip">' + dy.list.map(function(d){
+            const on = ageNow >= d.from && ageNow < d.to;
+            return '<div class="' + (on ? 'on' : '') + '"><i>' + d.from + '–' + d.to + '岁</i><b>' + d.gz + '</b><i>' + yrOf(d) + ' 年起</i></div>';
+          }).join('') + '</div>';
+    }
+
     let verdict, vcls;
     if(sc >= 3){ verdict = '局面偏顺，是可成之象'; }
     else if(sc >= 1.5){ verdict = '门星神都还站得住，事能成，但要按它的节奏走'; }
@@ -3359,10 +3595,11 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
           <div>值使落宫<b>${GONG_NAME[q.shiLand]}（${GONG_DIR[q.shiLand]}）</b></div>
         </div>
         <div class="zy">${ziyunGrid(q)}</div>
-        <div class="qm-lg"><span>格式：本门滋芸易学门软件同款</span><span>上南下北</span><span>格内：右上角引干；八神／天盘干·长生·九星／地盘干·长生·八门（长生按本宫地支，四隅宫两支各一）</span></div>
+        <div class="qm-lg"><span>格式：本门滋芸易学门软件同款</span><span>用手点任一宫 → 看这一宫的象意</span><span>上南下北</span><span>格内：右上角引干；八神／天盘干·长生·九星／地盘干·长生·八门（长生按本宫地支，四隅宫两支各一）</span></div>
         <p class="pan-note">${q.yin
           ? '时家<b>阴盘</b>奇门（本门口径）· 农历定局 · 转盘 · 不用天禽。宫格上行：八神｜九星，中为天盘干／地盘干，下行为八门；格内小标：<b>空</b> 空亡 · <b>马</b> 马星 · <b>破</b> 门破（门克宫）· <b>墓</b> 入墓 · <b>刑</b> 击刑。'
           : '时家奇门 · 拆补定局 · 转盘 · 中五寄坤二。宫格上行：八神｜九星，中为天盘干／地盘干，下行为八门；格内小标：<b>空</b> 空亡 · <b>马</b> 马星 · <b>破</b> 门破 · <b>刑</b> 六仪击刑。'}</p>
+        ${dyBody}
       </div>
 
       <div class="pan-card">
@@ -3789,6 +4026,8 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       wireBazi(r, o);
       try{
         const q = qimenYin({y:o.y,m:o.m,d:o.d,h:o.h,mi:o.mi});
+        const bT2 = Date.UTC(o.y, o.m - 1, o.d);
+        const dyYr2 = function (d) { return new Date(bT2 + d.from * 365.2425 * 86400000).getUTCFullYear(); };
         const qHtml = '<div class="block" id="panQmInline">'
           + '<div class="block-hd"><b>阴盘奇门</b><em><span class="qnb">命盘</span> 按出生时辰起局 · ' + q.juText + '</em></div>'
           + '<div class="sz4">' + sizhuCols(r.b, {shichen: true}) + '</div>'
@@ -3796,13 +4035,15 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
           + '<div class="block-hd" style="margin:12px 0 6px"><b style="font-size:12.5px">大运</b><em>起运 ' + (r.dy.list[0] ? r.dy.list[0].from : '') + ' 岁 · 每步十年</em></div>'
           + '<div class="dystrip">' + r.dy.list.map(function(d){
               const cur = (new Date().getFullYear() - o.y) >= d.from && (new Date().getFullYear() - o.y) < d.to;
-              return '<div class="' + (cur ? 'on' : '') + '"><b>' + d.gz + '</b><i>' + d.from + '–' + d.to + '岁</i></div>';
+              return '<div class="' + (cur ? 'on' : '') + '"><i>' + d.from + '–' + d.to + '岁</i><b>' + d.gz + '</b><i>' + dyYr2(d) + ' 年起</i></div>';
             }).join('') + '</div>'
           + '<p class="pan-note">阴盘不用天禽，中五寄坤二；定局 ＝ (年支＋农历月＋农历日＋时支) ÷ 9 取余，冬至后阳遁、夏至后阴遁。四害：<span class="tagz t-xing">刑</span> 击刑 · <span class="tagz t-mu">墓</span> 入墓 · <span class="tagz t-po">破</span> 门破 · <span class="tagz t-kong">空</span> 空亡 · <span class="tagz t-ma">马</span> 马星。</p>'
           + '</div>';
         const head = out.querySelector('.block');
         if(head) head.insertAdjacentHTML('afterend', qHtml);
         else out.insertAdjacentHTML('beforeend', qHtml);
+        const inl = out.querySelector('#panQmInline');
+        if(inl){ inl.__q = q; bindPalaceClicks(inl); }
       }catch(e){}
 
       const tail = o.unknown ? '（时辰不详，按午时排，时辰相关部分只作参考）' : '';
@@ -3830,6 +4071,8 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
     try{
       const r = qimenPanel(cacheQm, kind);
       out.innerHTML = r.html;
+      out.__q = r.q;
+      bindPalaceClicks(out);
       panTxt.qimen = r.txt || '';
     }catch(err){
       out.innerHTML = '<p class="pan-note">起局出错：'+err.message+'</p>';
