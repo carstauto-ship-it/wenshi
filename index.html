@@ -618,11 +618,14 @@ ul,ol{list-style:none}
 .sz4 span.szx{background:#EAF1FF}
 .zy{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:2px 0 0}
 .zy table{border-collapse:collapse;width:100%;min-width:330px;table-layout:fixed}
-.zy td{border:1px solid #2B3A55;padding:5px 4px;vertical-align:top;font-size:11.5px;line-height:1.55;color:var(--ink2);word-break:break-all}
+.zy td{position:relative;border:1px solid #2B3A55;padding:5px 4px;vertical-align:top;font-size:11.5px;line-height:1.55;color:var(--ink2);word-break:break-all}
 .zy td.mid{background:#F6F8FC}
 .zy .l1{font-weight:600;color:#1B54C4}
 .zy .l2 b{color:#C2410C;font-weight:600}
 .zy .l3 b{color:#0F6B4F;font-weight:600}
+.zy .yg{position:absolute;right:2px;top:1px;font-size:9.5px;color:#8A6D3B;background:#FBF7EE;border:1px solid #E3D5B8;border-radius:3px;padding:0 2px;line-height:1.35}
+.zy .csi{font-style:normal;font-size:10px;margin-left:2px}
+.zy .csl{font-style:normal;color:#C9CFDA;font-size:9px}
 .zy .l4{font-size:10.5px;color:#8A6D3B;margin-top:1px}
 .zy .l4 b{color:#8A6D3B;font-weight:600}
 .zy .cs1{color:#B3261E;font-weight:600}
@@ -2856,12 +2859,25 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
     if(q.horse && ZHI2GONG[q.horse] === g) out.push('<span class="tagz t-ma">马</span>');
     return out.join('');
   }
+  const GONG_ZHI_ARR = {1:['子'],2:['未','申'],3:['卯'],4:['辰','巳'],6:['戌','亥'],7:['酉'],8:['丑','寅'],9:['午']};
+  function csClsOf(n){
+    if(['长生','沐浴','冠带','临官','帝旺'].indexOf(n)>=0) return 'cs1';
+    if(['衰','病','死','墓','绝'].indexOf(n)>=0) return 'cs2';
+    return 'cs3';
+  }
+  function csOf(gan, g){
+    const zs = GONG_ZHI_ARR[g] || [];
+    return zs.map(function(z){
+      const n = gan ? E.changsheng(gan, z) : '';
+      return n ? '<span class="' + csClsOf(n) + '">' + n + '</span>' : '';
+    }).filter(Boolean).join('<em class="csl">/</em>');
+  }
   function ziyunGrid(q){
     const order = [4,9,2,3,5,7,8,1,6];
     const cells = order.map(function(g){
       const gk = '<span class="gk">' + GONG_NAME[g].slice(-2) + '宫</span>';
       if(g === 5){
-        return '<td class="mid">' + gk + '<div class="l1">中五</div><div class="l2"><b>' + (q.diPan[5]||'—') + '</b>　寄坤二</div><div class="l4">　</div></td>';
+        return '<td class="mid">' + gk + '<div class="l1">中五</div><div class="l2"><b>' + (q.diPan[5]||'—') + '</b>　寄坤二</div></td>';
       }
       const god = (q.gods && q.gods[g]) || '';
       const star = (q.tianStar && q.tianStar[g]) || '';
@@ -2869,15 +2885,11 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       const tg = (q.tianGan && q.tianGan[g]) || '';
       const dg = (q.diPan && q.diPan[g]) || '';
       const yg = (q.yinGan && q.yinGan[g]) || '';
-      const csName = (q.cs && q.cs[g]) || '';
-      const csCls = (q.csTag && q.csTag[g]) === '旺' ? 'cs1' : (q.csTag && q.csTag[g]) === '弱' ? 'cs2' : 'cs3';
-      const line4 = (yg || csName)
-        ? '<div class="l4">' + (yg ? '引<b>' + yg + '</b>' : '') + (csName ? '　<span class="' + csCls + '">' + csName + '</span>' : '') + '</div>'
-        : '';
-      return '<td>' + gk +
+      const ygTag = yg ? '<span class="yg">引' + yg + '</span>' : '';
+      return '<td>' + ygTag + gk +
         '<div class="l1">' + god + ziyunTags(q, g) + '</div>' +
-        '<div class="l2"><b>' + tg + '</b>　' + star + '</div>' +
-        '<div class="l3"><b>' + dg + '</b>　' + door + '</div>' + line4 + '</td>';
+        '<div class="l2"><b>' + tg + '</b><i class="csi">' + csOf(tg, g) + '</i>　' + star + '</div>' +
+        '<div class="l3"><b>' + dg + '</b><i class="csi">' + csOf(dg, g) + '</i>　' + door + '</div></td>';
     });
     const head = (q.yin
       ? '<b>' + q.juText + '</b>（' + q.lunar + '）　值符 天' + String(q.fuStar||'').replace('天','') + '星落' + q.fuLand + '宫　值使 ' + String(q.fuDoor||'').replace('门','') + '门落' + q.shiLand + '宫'
@@ -3286,7 +3298,7 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
           <div>值使落宫<b>${GONG_NAME[q.shiLand]}（${GONG_DIR[q.shiLand]}）</b></div>
         </div>
         <div class="zy">${ziyunGrid(q)}</div>
-        <div class="qm-lg"><span>格式：本门滋芸易学门软件同款</span><span>上南下北</span><span>格内：八神／天盘干·九星／地盘干·八门</span></div>
+        <div class="qm-lg"><span>格式：本门滋芸易学门软件同款</span><span>上南下北</span><span>格内：右上角引干；八神／天盘干·长生·九星／地盘干·长生·八门（长生按本宫地支，四隅宫两支各一）</span></div>
         <p class="pan-note">${q.yin
           ? '时家<b>阴盘</b>奇门（本门口径）· 农历定局 · 转盘 · 不用天禽。宫格上行：八神｜九星，中为天盘干／地盘干，下行为八门；格内小标：<b>空</b> 空亡 · <b>马</b> 马星 · <b>破</b> 门破（门克宫）· <b>墓</b> 入墓 · <b>刑</b> 击刑。'
           : '时家奇门 · 拆补定局 · 转盘 · 中五寄坤二。宫格上行：八神｜九星，中为天盘干／地盘干，下行为八门；格内小标：<b>空</b> 空亡 · <b>马</b> 马星 · <b>破</b> 门破 · <b>刑</b> 六仪击刑。'}</p>
