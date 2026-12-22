@@ -609,12 +609,27 @@ ul,ol{list-style:none}
 .pksheet .cols>div{flex:1;max-height:42vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px;
   display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start}
 .pksheet .cols .pkchip{flex:0 0 auto;min-width:46px;text-align:center;padding:6px 4px}
+.pksheet .cols>div#pkH{flex:.9;background:#F5F8FF}
+.pksheet .pknote{margin:9px 0 0;font-size:11px;color:var(--ink-3);line-height:1.5}
 .pksheet .pkact{display:flex;gap:8px;margin-top:12px}
 .pksheet .pkact .btn{flex:1}
 .sz4{display:flex;gap:6px;margin:4px 0 10px}
 .sz4 .c{flex:1;display:flex;flex-direction:column;align-items:center;background:#F2F6FE;border:1px solid #DCE6F8;border-radius:10px;padding:6px 0 7px}
 .sz4 .c i{font-size:10.5px;color:var(--ink3);font-style:normal;margin-bottom:4px}
 .sz4 .c b{font-size:20px;line-height:1.16;color:var(--brand);font-weight:600}
+.sz4 .c b.sm{font-size:12.5px;line-height:1.3;color:#1B54C4}
+.svbar{display:flex;align-items:center;gap:8px;margin-top:8px}
+.svbar .mini-btn{margin:0;flex:0 0 auto}
+.svbar span{font-size:11px;color:var(--ink-2)}
+#panSavedBox{margin-top:8px}
+#panSavedBox .saved-hd{font-size:11px;color:var(--ink-3);margin-bottom:5px}
+#panSavedBox .sv{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#F6F8FC;border:1px solid var(--line);border-radius:9px;padding:6px 9px;margin-bottom:5px}
+#panSavedBox .sv b{font-size:13px;color:var(--ink)}
+#panSavedBox .sv i{font-size:10.5px;color:var(--ink-3);font-style:normal;margin-left:5px}
+#panSavedBox .sv .op{display:flex;gap:6px;flex:0 0 auto}
+#panSavedBox .sv button{border:1px solid var(--line);background:#fff;border-radius:7px;font-size:11px;color:var(--blue);padding:3px 8px}
+#panSavedBox .sv button.del{color:var(--muted)}
+.qnb{display:inline-block;font-size:10.5px;color:#fff;background:var(--brand);border-radius:4px;padding:1px 6px;margin-left:5px;vertical-align:1px;letter-spacing:0}
 .sz4 .c.szx{background:#EAF1FF}
 .sz4 span.szx{background:#EAF1FF}
 .zy{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:2px 0 0}
@@ -817,6 +832,9 @@ ul,ol{list-style:none}
       <div class="pane" id="paneBazi">
         <div class="block">
           <div class="block-hd"><b>出生信息</b><em>公历</em></div>
+          <div class="field"><label>姓名<i>（填了就能按名字存档、随时调出）</i></label>
+            <input type="text" id="panName" placeholder="如：张三" maxlength="20" autocomplete="off">
+          </div>
           <div class="f2">
             <div class="field"><label>性别<i class="req">*</i></label>
               <div class="seg seg-r" id="panSex">
@@ -824,18 +842,12 @@ ul,ol{list-style:none}
                 <label><input type="radio" name="panSexR" value="女"><span>女</span></label>
               </div>
             </div>
-            <div class="field"><label>出生日期<i class="req">*</i></label>
-              <button type="button" class="pkbtn empty" id="panBirthBtn"><span>点选出生日期</span><i>点选 ›</i></button>
+            <div class="field"><label>出生日期 · 时辰<i class="req">*</i></label>
+              <button type="button" class="pkbtn empty" id="panBirthBtn"><span>点选日期和时辰</span><i>点选 ›</i></button>
               <input type="hidden" id="panBirth">
+              <input type="hidden" id="panHour">
+              <input type="hidden" id="panMin" value="0">
             </div>
-          </div>
-          <div class="field"><label>出生时辰<i class="req">*</i></label>
-            <div class="pkrow" id="panHourBox"></div>
-            <input type="hidden" id="panHour">
-          </div>
-          <div class="field"><label>分钟<i>（不知道就留 00）</i></label>
-            <div class="pkrow" id="panMinBox"></div>
-            <input type="hidden" id="panMin">
           </div>
           <div class="field"><label>出生城市</label>
             <button type="button" class="pkbtn" id="panCityBtn"><span>济南</span><i>改 ›</i></button>
@@ -846,6 +858,11 @@ ul,ol{list-style:none}
             <span id="panTstNote">按经度与均时差换算，交节、换日以校正后时间为准</span>
           </div>
           <button class="btn blue" id="panGo">排盘</button>
+          <div class="svbar">
+            <button class="mini-btn" id="panSave" type="button">按姓名保存这份命盘</button>
+            <span id="panSaveTip"></span>
+          </div>
+          <div id="panSavedBox"></div>
         </div>
         <div id="panBaziOut"></div>
       </div>
@@ -862,6 +879,10 @@ ul,ol{list-style:none}
           <div class="field"><label>分钟</label>
             <div class="pkrow" id="qmMinBox"></div>
             <input type="hidden" id="qmMin">
+          </div>
+          <div class="field"><label>盘种</label>
+            <div class="pkrow" id="qmTypeBox"></div>
+            <input type="hidden" id="qmType" value="shi">
           </div>
           <div class="field"><label>盘式</label>
             <div class="pkrow" id="qmPanBox"></div>
@@ -2743,7 +2764,7 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
 
     const txt = [
       '【问时 · 八字排盘】',
-      `${o.gender==='男'?'乾造':'坤造'}　${P.map(p=>p.gz).join(' ')}`,
+      `${o.name?o.name+'　':''}${o.gender==='男'?'乾造':'坤造'}　${P.map(p=>p.gz).join(' ')}`,
       `日元 ${dayGan}${E.GAN_WX[dayGan]}（${yyYin}干）　${st.label} ${st.score}分　${geName}`,
       `喜 ${xy.good.join('、')}　忌 ${xy.bad.join('、')}`,
       `大运：${dy.list.slice(0,6).map(d=>d.gz+'('+d.from+')').join(' ')}`,
@@ -2756,7 +2777,7 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       b:b, st:st, xy:xy, wz:wz, dy:dy, txt:txt,
       html: `
       <div class="block">
-        <div class="block-hd"><b>四柱</b><em>${o.gender==='男'?'乾造':'坤造'} · ${jieTxt}</em></div>
+        <div class="block-hd"><b>${o.name?o.name+' · ':''}四柱</b><em>${o.gender==='男'?'乾造':'坤造'} · ${jieTxt}</em></div>
         <div class="sizhu">${szHTML}</div>
         <div class="pan-kv">
           <div>日元<b>${dayGan}${E.GAN_WX[dayGan]}（${yyYin}干）</b></div>
@@ -2846,11 +2867,25 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
     return { y: ly, m: i, d: offset+1, leap: isLeap };
   }
 
-  function sizhuCols(b){
-    return ['年','月','日','时'].map(function(t,i){
+  function keInfo(o, zhi){
+    const idx = ZHI.indexOf(zhi);
+    const start = (zhi === '子') ? 23 : (idx * 2 - 1 + 24) % 24;
+    const diff = ((o.h * 60 + (o.mi || 0)) - start * 60 + 1440) % 1440;
+    const k = Math.min(8, Math.max(1, Math.floor(diff / 15) + 1));
+    return { k: k, name: ['一','二','三','四','五','六','七','八'][k-1] + '刻', start: start };
+  }
+  function sizhuCols(b, opt){
+    opt = opt || {};
+    let h = ['年','月','日','时'].map(function(t,i){
       const gz = b.pillars[i].gz || '';
       return '<div class="c"><i>' + t + '柱</i><b>' + gz.charAt(0) + '</b><b>' + gz.charAt(1) + '</b></div>';
-    }).join('') + '<div class="c szx"><i>时辰</i><b>' + b.pillars[3].zhi + '</b><b>时</b></div>';
+    }).join('');
+    if(opt.shichen){
+      const z = b.pillars[3].zhi;
+      h += '<div class="c szx"><i>时辰</i><b>' + z + '</b>'
+        + (opt.keText ? '<b class="sm">' + opt.keText + '</b>' : '<b>时</b>') + '</div>';
+    }
+    return h;
   }
   function sizhuLabel(b){
     return ['年','月','日','时'].map(function(t,i){ return t + b.pillars[i].gz; }).join('　')
@@ -3143,6 +3178,24 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
   function qimenPanel(o, kind){
     const q = (o.yin === false) ? E.qimen({y:o.y,m:o.m,d:o.d,h:o.h,mi:o.mi}) : qimenYin({y:o.y,m:o.m,d:o.d,h:o.h,mi:o.mi});
     const b = E.bazi({y:o.y,m:o.m,d:o.d,h:o.h,mi:o.mi});
+    const panType = o.type || 'shi';
+    const zhiShi = b.pillars[3].zhi;
+    const keO = keInfo(o, zhiShi);
+    const lichun = E.jqWindow(o.y).filter(function(j){ return j.idx === 3 && Math.floor(j.key / 1e8) === o.y; })[0];
+    const nianActive = !!(lichun && E.keyOf(o.y,o.m,o.d,o.h,o.mi) >= lichun.key);
+    const nianGZ = nianActive ? b.pillars[0].gz : (function(){
+      const lcLast = E.jqWindow(o.y).filter(function(j){ return j.idx === 3 && Math.floor(j.key / 1e8) === o.y - 1; })[0];
+      return lcLast ? E.bazi({y:o.y-1,m:7,d:1,h:12,mi:0}).pillars[0].gz : b.pillars[0].gz;
+    })();
+    const isNian = panType === 'nian' || (panType === 'shi' && nianActive);
+    const typeName = {shi:'时盘', ke:'刻盘', ming:'命盘', nian:'年运卦'}[panType] || '时盘';
+    const badge = isNian
+      ? '<span class="qnb">年运卦 · ' + nianGZ + '年' + (nianActive ? '（立春后）' : '（立春前，仍属上一运年）') + '</span>'
+      : '<span class="qnb">' + typeName + '</span>';
+    const colOpt = {
+      shichen: panType === 'ke' || panType === 'ming',
+      keText: panType === 'ke' ? keO.name : ''
+    };
     const dayGan = b.pillars[2].gan;
     const rows = [[4,9,2],[3,5,7],[8,1,6]];
     const horseG = q.horse ? (ZHI2GONG[q.horse]||0) : 0;
@@ -3288,7 +3341,7 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
     const txt = [
       '【问时 · 奇门起局】',
       `${o.y}-${pad(o.m)}-${pad(o.d)} ${pad(o.h)}:${pad(o.mi)}（北京时间）`,
-      `${q.juText} · ${q.jq}${q.yuan}　值符 ${q.fuStar}(${GONG_NAME[q.fuLand]})　值使 ${q.fuDoor}(${GONG_NAME[q.shiLand]})`,
+      `${typeName}${isNian?'（年运卦 ' + nianGZ + '年）':''}　${q.juText} · ${q.jq}${q.yuan}　值符 ${q.fuStar}(${GONG_NAME[q.fuLand]})　值使 ${q.fuDoor}(${GONG_NAME[q.shiLand]})`,
       `用神 ${useWhat} 落 ${GONG_NAME[useG]}　空亡 ${(q.voidZhi||[]).join('、')||'—'}　马星 ${q.horse||'—'}`,
       verdict,
       '问时 · 问事 · 命理预测'
@@ -3298,8 +3351,8 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       q:q, useG:useG, txt:txt,
       html: `
       <div class="block">
-        <div class="block-hd"><b>局</b><em>${sizhuLabel(b)}</em></div>
-        <div class="sz4">${sizhuCols(b)}</div>
+        <div class="block-hd"><b>局</b><em>${badge}</em></div>
+        <div class="sz4">${sizhuCols(b, colOpt)}</div>
         <div class="pan-kv">
           <div>局式<b>${q.juText}${q.yin?(' · '+q.lunar):(' · '+q.jq+q.yuan)}</b></div>
           <div>定局<b>${q.dingju || ('拆补法 · ' + q.jq + q.yuan)}</b></div>
@@ -3489,11 +3542,80 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       hidden.dispatchEvent(new Event('change', {bubbles:true}));
     });
   }
+  /* 出生日期抽屉：年 / 月 / 日 / 时辰 一屏选完 */
+  function openBirthSheet(minY, maxY){
+    var hidden = Q('#panBirth'), hHour = Q('#panHour'), btn = Q('#panBirthBtn');
+    if(!hidden || !btn) return;
+    var now = new Date();
+    var cur = hidden.value || (minY <= now.getFullYear() && now.getFullYear() <= maxY ? todayStr : '1990-06-15');
+    var y0 = +cur.slice(0,4), m0 = +cur.slice(5,7), d0 = +cur.slice(8,10);
+    var h0 = hHour.value === '' ? -1 : (parseInt(hHour.value,10)||0);
+    var old = Q('#pkSheet'); if(old) old.remove();
+    var wrap = document.createElement('div');
+    wrap.className = 'pksheet on'; wrap.id = 'pkSheet';
+    var years = [], months = [], days = [];
+    for(var y = maxY; y >= minY; y--) years.push(y);
+    for(var m = 1; m <= 12; m++) months.push(m);
+    var dim = function(y,m){ return new Date(y, m, 0).getDate(); };
+    var curHou = (h0 >= 0) ? h0 : 13;
+    wrap.innerHTML = '<div class="sheetbox">'
+      + '<h4><span>选出生日期 · 时辰</span><button type="button" class="pkclose" aria-label="关闭">✕</button></h4>'
+      + '<div class="cols">'
+      + '<div id="pkY">' + years.map(function(y){ return '<button type="button" class="pkchip'+(y===y0?' on':'')+'" data-y="'+y+'">'+y+'</button>'; }).join('') + '</div>'
+      + '<div id="pkM">' + months.map(function(m){ return '<button type="button" class="pkchip'+(m===m0?' on':'')+'" data-m="'+m+'">'+m+'月</button>'; }).join('') + '</div>'
+      + '<div id="pkD"></div>'
+      + '<div id="pkH">' + HOUR_OPTS.map(function(o,i){ return '<button type="button" class="pkchip'+(i===curHou?' on':'')+'" data-h="'+i+'">'+hourShort(o[0])+'</button>'; }).join('') + '</div>'
+      + '</div>'
+      + '<p class="pknote">右边「时辰」一列：早子＝前一日 23:00 后、晚子＝当日 23:00 后；不知道就点「不详」。</p>'
+      + '<div class="pkact"><button type="button" class="btn line" id="pkCancel">取消</button>'
+      + '<button type="button" class="btn blue" id="pkOk">就用这个</button></div>'
+      + '</div>';
+    document.body.appendChild(wrap);
+    var sel = {y:y0, m:m0, d:d0, h:curHou};
+    function mark(col, attr, v){
+      [].forEach.call(Q('#'+col).children, function(b){ b.classList.toggle('on', +b.dataset[attr] === v); });
+    }
+    function rebuildDays(){
+      var max = dim(sel.y, sel.m);
+      if(sel.d > max) sel.d = max;
+      var box = Q('#pkD'); box.innerHTML = '';
+      for(var i = 1; i <= max; i++){
+        var bt = document.createElement('button');
+        bt.type = 'button'; bt.className = 'pkchip' + (i===sel.d?' on':''); bt.dataset.d = i; bt.textContent = i;
+        box.appendChild(bt);
+      }
+    }
+    rebuildDays();
+    wrap.addEventListener('click', function(e){
+      var b = e.target.closest('.pkchip');
+      if(!b){ if(e.target === wrap) wrap.remove(); return; }
+      if(b.dataset.y){ sel.y = +b.dataset.y; mark('pkY','y',sel.y); rebuildDays(); return; }
+      if(b.dataset.m){ sel.m = +b.dataset.m; mark('pkM','m',sel.m); rebuildDays(); return; }
+      if(b.dataset.d){ sel.d = +b.dataset.d; mark('pkD','d',sel.d); return; }
+      if(b.dataset.h !== undefined){ sel.h = +b.dataset.h; mark('pkH','h',sel.h); return; }
+    });
+    Q('.pkclose', wrap).addEventListener('click', function(){ wrap.remove(); });
+    Q('#pkCancel').addEventListener('click', function(){ wrap.remove(); });
+    Q('#pkOk').addEventListener('click', function(){
+      hidden.value = sel.y + '-' + pad(sel.m) + '-' + pad(sel.d);
+      hHour.value = String(sel.h);
+      var mn = Q('#panMin'); if(mn && mn.value === '') mn.value = '0';
+      btn.innerHTML = '<span>' + hidden.value + ' · ' + HOUR_OPTS[sel.h][0].split(' ')[0] + '</span><i>改 ›</i>';
+      btn.classList.remove('empty');
+      wrap.remove();
+      hidden.dispatchEvent(new Event('change', {bubbles:true}));
+      hHour.dispatchEvent(new Event('change', {bubbles:true}));
+    });
+  }
+
   function bindDateBtn(hiddenId, minY, maxY){
     var hidden = Q('#'+hiddenId), btn = Q('#'+hiddenId+'Btn');
     if(!hidden || !btn) return;
     if(hidden.value){ btn.innerHTML = '<span>'+hidden.value+'</span><i>改 ›</i>'; btn.classList.remove('empty'); }
-    btn.addEventListener('click', function(){ openDateSheet(hidden, btn, minY, maxY); });
+    btn.addEventListener('click', function(){
+      if(hiddenId === 'panBirth'){ openBirthSheet(minY, maxY); return; }
+      openDateSheet(hidden, btn, minY, maxY);
+    });
   }
   function pkSyncAll(){
     syncBox(Q('#panHourBox'), Q('#panHour') ? Q('#panHour').value : '');
@@ -3573,12 +3695,13 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
     const bd = Q('#panBirth').value;
     if(!bd) return null;
     const p = bd.split('-').map(Number);
-    const hh = hourOfVal(Q('#panHour').value);
+    const hv = (Q('#panHour').value === '' ? '13' : Q('#panHour').value);
+    const hh = hourOfVal(hv);
     const mi = parseInt(Q('#panMin').value,10) || 0;
     const lon = parseFloat(Q('#panCity').value)||120, on = Q('#panTst').checked;
     const s = solar(p[0],p[1],p[2],hh.h,mi,lon,on);
-    return {y:s.y,m:s.m,d:s.d,h:s.h,mi:s.mi,gender:panSex,lon:lon,off:s.off,tst:on,
-      unknown:hh.unknown, raw:{bd:bd, hour:HOUR_OPTS[parseInt(Q('#panHour').value,10)||0][0], min:mi}};
+    return {name:(Q('#panName')?Q('#panName').value.trim():''),y:s.y,m:s.m,d:s.d,h:s.h,mi:s.mi,gender:panSex,lon:lon,off:s.off,tst:on,
+      unknown:hh.unknown, raw:{bd:bd, hour:HOUR_OPTS[parseInt(hv,10)||0][0], min:mi}};
   }
 
   /* 大运 / 流年 可点：点了出这一步的用法，流年点了连流月一起换年 */
@@ -3669,8 +3792,8 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       try{
         const q = qimenYin({y:o.y,m:o.m,d:o.d,h:o.h,mi:o.mi});
         const qHtml = '<div class="block" id="panQmInline">'
-          + '<div class="block-hd"><b>阴盘奇门</b><em>按出生时辰起局 · ' + q.juText + '</em></div>'
-          + '<div class="sz4">' + sizhuCols(r.b) + '</div>'
+          + '<div class="block-hd"><b>阴盘奇门</b><em><span class="qnb">命盘</span> 按出生时辰起局 · ' + q.juText + '</em></div>'
+          + '<div class="sz4">' + sizhuCols(r.b, {shichen: true}) + '</div>'
           + '<div class="zy">' + ziyunGrid(q) + '</div>'
           + '<div class="block-hd" style="margin:12px 0 6px"><b style="font-size:12.5px">大运</b><em>起运 ' + (r.dy.list[0] ? r.dy.list[0].from : '') + ' 岁 · 每步十年</em></div>'
           + '<div class="dystrip">' + r.dy.list.map(function(d){
@@ -3703,8 +3826,9 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
     const hh = hourOfVal(Q('#qmHour').value);
     const mi = parseInt(Q('#qmMin').value,10) || 0;
     const kind = Q('#qmKind').value;
+    const type = Q('#qmType') ? Q('#qmType').value : 'shi';
     const yin = (Q('#qmPan') ? Q('#qmPan').value : 'yin') !== 'yang';
-    cacheQm = {y:p[0],m:p[1],d:p[2],h:hh.h,mi:mi,kind:kind, yin:yin, birth:(Q('#qmBirth')?Q('#qmBirth').value:'')};
+    cacheQm = {y:p[0],m:p[1],d:p[2],h:hh.h,mi:mi,kind:kind, type:type, yin:yin, birth:(Q('#qmBirth')?Q('#qmBirth').value:'')};
     try{
       const r = qimenPanel(cacheQm, kind);
       out.innerHTML = r.html;
@@ -3727,6 +3851,19 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
     });
   })();
 
+  (function(){
+    var box = Q('#qmTypeBox'), hidden = Q('#qmType');
+    if(!box || !hidden) return;
+    var list = [['shi','时盘'],['ke','刻盘'],['ming','命盘'],['nian','年运卦']];
+    box.innerHTML = list.map(function(k){ return '<button type="button" class="pkchip'+(k[0]===hidden.value?' on':'')+'" data-v="'+k[0]+'">'+k[1]+'</button>'; }).join('');
+    box.addEventListener('click', function(e){
+      var b = e.target.closest('.pkchip'); if(!b) return;
+      hidden.value = b.dataset.v;
+      [].forEach.call(box.children, function(x){ x.classList.toggle('on', x === b); });
+      if(cacheQm) doQimen();
+    });
+  })();
+
   if(Q('#qmFromBirth')) Q('#qmFromBirth').addEventListener('click', function(){
     var by = Q('#panBirth'), bh = Q('#panHour'), bm = Q('#panMin');
     if(by && by.value) Q('#qmDate').value = by.value;
@@ -3734,8 +3871,78 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
     if(bm && bm.value !== '') Q('#qmMin').value = bm.value;
     window.PK_SYNC && window.PK_SYNC();
     Q('#qmPan') && (Q('#qmPan').value = 'yin');
+    if(Q('#qmType')){ Q('#qmType').value = 'ming';
+      var tb = Q('#qmTypeBox'); if(tb) [].forEach.call(tb.children, function(x){ x.classList.toggle('on', x.dataset.v === 'ming'); }); }
     doQimen();
   });
+
+  /* ---------- 按姓名存档（本机 + 可选同步到后台） ---------- */
+  const WS_SYNC = { url:'', // 后台同步地址（填了才会推送到商家后台）
+                    key:'' };
+  const SAVE_KEY = 'ws_pan_saves_v1';
+  function savesGet(){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY)||'[]'); }catch(e){ return []; } }
+  function savesSet(a){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(a)); }catch(e){} }
+  function fmtSave(r){
+    return (r.birth||'') + ' ' + (r.hour||'') + (r.min?(':'+String(r.min).padStart(2,'0')):'') + ' · ' + (r.gender||'') + (r.city?(' · '+r.city):'');
+  }
+  function renderSaved(){
+    const box = Q('#panSavedBox'); if(!box) return;
+    const list = savesGet();
+    if(!list.length){ box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="saved-hd">我的命盘（本机存档 ' + list.length + ' 份）</div>'
+      + list.map(function(r, i){
+          return '<div class="sv"><div><b>' + (r.name||'未命名') + '</b><i>' + fmtSave(r) + '</i></div>'
+            + '<div class="op"><button type="button" data-load="' + i + '">调出</button>'
+            + '<button type="button" class="del" data-del="' + i + '">删</button></div></div>';
+        }).join('');
+  }
+  function tip(msg){ const t = Q('#panSaveTip'); if(!t) return; t.textContent = msg; clearTimeout(tip._t); tip._t = setTimeout(function(){ t.textContent=''; }, 2600); }
+  function panSaveNow(){
+    const bd = Q('#panBirth').value;
+    if(!bd){ tip('先选出生日期'); return; }
+    const nm = (Q('#panName').value||'').trim();
+    if(!nm){ tip('先填姓名'); Q('#panName').focus(); return; }
+    const rec = {
+      name: nm, gender: panSex, birth: bd,
+      hourIdx: Q('#panHour').value, min: parseInt(Q('#panMin').value,10)||0,
+      hour: HOUR_OPTS[parseInt(Q('#panHour').value,10)||0][0],
+      city: (Q('#panCityBtn') ? Q('#panCityBtn').querySelector('span').textContent : ''),
+      lon: parseFloat(Q('#panCity').value)||120, tst: Q('#panTst').checked,
+      ts: Date.now()
+    };
+    let list = savesGet().filter(function(x){ return !(x.name===rec.name && x.birth===rec.birth && x.hourIdx===rec.hourIdx); });
+    list.unshift(rec);
+    if(list.length > 50) list = list.slice(0,50);
+    savesSet(list); renderSaved();
+    tip('已存：' + rec.name + '（本机）');
+    if(WS_SYNC.url){
+      try{
+        fetch(WS_SYNC.url, {method:'POST', headers:{'Content-Type':'application/json','apikey':WS_SYNC.key,'Authorization':'Bearer '+WS_SYNC.key},
+          body: JSON.stringify(rec)}).then(function(){ tip('已上传后台'); }).catch(function(){});
+      }catch(e){}
+    }
+  }
+  if(Q('#panSave')) Q('#panSave').addEventListener('click', panSaveNow);
+  if(Q('#panSavedBox')) Q('#panSavedBox').addEventListener('click', function(e){
+    const del = e.target.closest('[data-del]'), ld = e.target.closest('[data-load]');
+    if(del){
+      const list = savesGet(); list.splice(+del.dataset.del, 1); savesSet(list); renderSaved(); return;
+    }
+    if(ld){
+      const r = savesGet()[+ld.dataset.load]; if(!r) return;
+      Q('#panName').value = r.name || '';
+      Q('#panBirth').value = r.birth; Q('#panHour').value = r.hourIdx; Q('#panMin').value = String(r.min||0);
+      if(r.lon){ Q('#panCity').value = r.lon; const bt = Q('#panCityBtn'); if(bt && r.city) bt.querySelector('span').textContent = r.city; }
+      Q('#panTst').checked = !!r.tst;
+      const g = (r.gender === '女') ? '女' : '男';
+      const rd = document.querySelector('#panSex input[value="'+g+'"]');
+      if(rd){ rd.checked = true; rd.dispatchEvent(new Event('change',{bubbles:true})); }
+      window.PK_SYNC && window.PK_SYNC();
+      doBazi();
+      Q('#panBaziOut').scrollIntoView({behavior:'smooth', block:'start'});
+    }
+  });
+  renderSaved();
 
   if(Q('#panGo')) Q('#panGo').addEventListener('click', doBazi);
   if(Q('#qmGo')) Q('#qmGo').addEventListener('click', doQimen);
