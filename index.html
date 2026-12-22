@@ -436,6 +436,18 @@ ul,ol{list-style:none}
 .pread h4{font-size:13.5px;color:var(--blue-deep);margin:0 0 4px;font-family:var(--serif)}
 .pread p{margin:0;font-size:12.5px;line-height:1.85;color:var(--ink-2)}
 .pread p b{color:var(--ink)}
+body.is-admin #tabbar{display:none}
+.lnsx{font-size:11.5px;line-height:1.7;color:#8A4B12;background:#FFF7EA;border-left:3px solid #E9A23B;border-radius:0 8px 8px 0;padding:6px 9px;margin:7px 0 0}
+.lnsx b{color:#7A3E08;display:block;font-size:11.5px;margin-bottom:2px}
+.arow{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;margin-bottom:6px}
+.arow b{font-size:13.5px;color:var(--ink);font-family:var(--serif)}
+.arow i{display:block;font-style:normal;font-size:10.5px;color:var(--ink-3);margin-top:2px}
+.arow button{flex:0 0 auto}
+.ystab{width:100%;border-collapse:collapse;font-size:11.5px;margin:4px 0 2px}
+.ystab th{font-weight:400;color:var(--ink-3);text-align:left;padding:5px 5px;border-bottom:1px solid var(--line);font-size:11px;white-space:nowrap}
+.ystab td{padding:5px 5px;border-bottom:1px dashed #EFF1F5;color:var(--ink-2);font-family:var(--serif);vertical-align:top}
+.ystab td:nth-child(1){color:var(--ink);white-space:nowrap}
+.ystab td:nth-child(3){white-space:nowrap}
 .pan-note{font-size:11px;color:var(--muted);line-height:1.8;margin:10px 0 0}
 .pan-cta{margin:14px 0 4px;background:linear-gradient(150deg,#10356E,#1B54C4 62%,#2E6BE0);border-radius:18px;padding:16px 16px 15px;color:#fff;box-shadow:0 14px 30px rgba(16,53,110,.22)}
 .pan-cta b{font-family:var(--serif);font-size:16px;display:block}
@@ -889,7 +901,7 @@ ul,ol{list-style:none}
     <!-- ================= 我的 ================= -->
     <section class="screen" id="scr-pan">
       <div class="sec-title"><h2>排盘</h2><span>八字 · 奇门</span></div>
-      <p class="sec-sub">按传统子平法与时家奇门（拆补 · 转盘 · 中五寄坤二）现排。盘面只讲结构，细节与对策要当面拆，往下可直接约。</p>
+      <p class="sec-sub">填姓名、性别、出生日期与时辰，提交后由老师按本门口径（子平法＋阴盘奇门）出盘解读，出好的盘与结论经客服微信发你。</p>
 
       <div class="panseg" id="panSeg">
         <button class="on" data-pmode="bazi">八字排盘</button>
@@ -983,6 +995,28 @@ ul,ol{list-style:none}
           <button class="btn blue" id="qmGo">起局</button>
         </div>
         <div id="panQimenOut"></div>
+      </div>
+    </section>
+
+    <!-- ================= 老师后台（客户端不显示；连点「排盘」标题 5 次，或加 #admin 进入） ================= -->
+    <section class="screen" id="scr-admin">
+      <div class="adm-hd">
+        <button class="adm-back" data-admback="1" aria-label="返回">‹</button>
+        <b>老师后台</b>
+        <em>出盘与解读</em>
+      </div>
+      <div id="admGate">
+        <p class="mini-note">出盘与解读只在这里做，客户端那端看不到。客户提交的出生信息会进下面的清单。</p>
+        <div class="field"><label>后台密码</label>
+          <input type="password" id="admPw" placeholder="输入密码" autocomplete="off">
+        </div>
+        <button class="btn blue" id="admGo">进入</button>
+        <p class="mini-note" id="admTip"></p>
+      </div>
+      <div id="admBody" hidden>
+        <div id="admList"></div>
+        <div id="admOut"></div>
+        <button class="mini-btn" id="admExit" type="button" style="margin:10px 0 0">退出后台</button>
       </div>
     </section>
 
@@ -1606,6 +1640,7 @@ function hideSheet(){ $('#mask').classList.remove('on'); $('#sheet').classList.r
 
 /* ================= 切屏 ================= */
 function go(tab){
+  document.body.classList.toggle('is-admin', tab === 'admin');
   $$('#tabbar .tab').forEach(b=>b.classList.toggle('on', b.dataset.tab===tab));
   $$('.screen').forEach(s=>s.classList.toggle('on', s.id==='scr-'+tab));
   $('#main').scrollTop = 0;
@@ -2916,6 +2951,36 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       return `<div class="dy ${cls}" data-dyi="${d.i}" role="button" tabindex="0"><i class="ag">${d.from}–${d.to}岁</i><b>${d.gz}</b><i>${dyYr(d)} 年起</i><u>${lab}</u></div>`;
     }).join('');
 
+    /* ===== 三现口诀（本门必背口诀 1–8）===== */
+    const SANX_RULES = [
+      {k:'印星三现', tgt:['正印','偏印'], say:'运年再遇印，定有祸：女性防小产堕胎，父母（尤其母亲）有病灾，事业上容易塌一块'},
+      {k:'官杀三现', tgt:['正官','七杀'], say:'运年再遇官杀，定有是非：官非牢狱、重大疾病、大型车祸，六亲也有病灾'},
+      {k:'财星三现', tgt:['正财','偏财'], say:'运年再遇财，定损财：破财、投资失手、钱被别人占住'},
+      {k:'伤官三现', tgt:['伤官'], say:'运年再遇伤官，定有灾：违法破财，重的有生命危险'},
+      {k:'劫财三现', tgt:['劫财'], say:'运年再遇劫财，定破财：合伙失败、被借钱不还、替人担'}
+    ];
+    const sanx = [];
+    SANX_RULES.forEach(function(r){
+      const c = countSS(P, dayGan, r.tgt);
+      const c2 = countSS(P, dayGan, r.tgt); /* 同一算法 */
+      if(c.n >= 3) sanx.push({k:r.k, n:c.n, tgt:r.tgt, say:r.say, where:c.where.join('、')});
+    });
+    const REN = {甲:'卯',丙:'午',戊:'午',庚:'酉',壬:'子'};
+    const renZ = REN[dayGan] || '';
+    if(renZ && P[2].zhi === renZ){
+      const extra = P.filter(function(p,i){ return i!==2 && p.zhi===renZ; }).map(function(p){ return p.name; });
+      sanx.push({k:'日支坐刃' + (extra.length?' · 再现刃':''), n:1, tgt:[], ren:true,
+        where:'日支'+renZ+(extra.length?'＋'+extra.join('、'):''),
+        say:'刃是克财官之物：男命克妻、配偶早逝，自带伤灾与慢性病' + (extra.length?'；'+extra.join('、')+'又见刃，应期来得更实':'')});
+    }
+    const yueShaTou = ['七杀'].indexOf(E.shishen(dayGan,P[0].gan))>=0 || ['七杀'].indexOf(E.shishen(dayGan,P[1].gan))>=0;
+    const zhiSha = P[0].cang.concat(P[1].cang).some(function(c){ return E.shishen(dayGan,c)==='七杀'; });
+    if(yueShaTou && zhiSha) sanx.push({k:'年月七杀又透杀', n:1, tgt:[], where:'年月干透杀＋年月支藏杀',
+      say:'兄弟姐妹多灾祸：主天折或流散，兄弟之事要早看清'});
+    if(['比肩','劫财'].indexOf(E.shishen(dayGan,P[0].gan))>=0 || ['比肩','劫财'].indexOf(E.shishen(dayGan,P[1].gan))>=0)
+      sanx.push({k:'比劫年月干上现', n:1, tgt:[], where:'年月干见比劫',
+        say:'比劫克财，财为父：主克父，父亲容易比母亲先走，父亲的寿关要留意'});
+
     /* 流年：每一年都跟大运、本命四柱摆在一起看 */
     const nowY = new Date().getFullYear();
     const gzNow = E.liunian(nowY);
@@ -2927,6 +2992,11 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       const good = xy.good.indexOf(E.GAN_WX[gz[0]])>=0 || xy.good.indexOf(E.ZHI_WX[gz[1]])>=0;
       const bad = xy.bad.indexOf(E.GAN_WX[gz[0]])>=0 && xy.bad.indexOf(E.ZHI_WX[gz[1]])>=0;
       const relAll = yearRel(P, step, gz, {dayGan:dayGan, good:xy.good, bad:xy.bad, gender:o.gender});
+      const ssY = E.shishen(dayGan, gz[0]), ssZ = E.shishen(dayGan, (P[2].cang && gz[1]) ? gz[1] : gz[1]);
+      const sxHit = sanx.filter(function(x){
+        if(!x.tgt.length) return x.ren ? gz[1] === renZ : false;
+        return x.tgt.indexOf(ssY) >= 0 || x.tgt.indexOf(E.shishen(dayGan, gz[1])) >= 0;
+      });
       const rel = relAll.slice(0, 6);
       const yG = E.GAN_WX[gz[0]], yZ = E.ZHI_WX[gz[1]];
       const own = (xy.good.indexOf(yG)>=0?1:xy.bad.indexOf(yG)>=0?-1:0) + (xy.good.indexOf(yZ)>=0?1:xy.bad.indexOf(yZ)>=0?-1:0);
@@ -2939,6 +3009,7 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
         <div class="lnr">${rel.length
           ? rel.map(x=>`<span class="r-${x.k}"><b>${x.k}｜${x.t}</b><em class="${x.ok>0?'fit':x.ok<0?'hit':''}">${x.note}</em></span>`).join('')
           : '<span class="r-none">与本命、大运没有明显的刑冲合会，属于平顺之年</span>'}</div>
+        ${sxHit.length ? `<div class="lnsx">${sxHit.map(x=>`<b>三现应期 · ${x.k}</b>${x.say}`).join('<br>')}</div>` : ''}
         ${relAll.length ? `<div class="lntone ${tone.c}">${tone.t}</div>` : ''}
       </div>`);
     }
@@ -2952,11 +3023,109 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
     const cai  = countSS(P, dayGan, ['正财','偏财']);
     const rich = countSS(P, dayGan, ['比肩','劫财']);
 
+    /* ===== 财富篇（笔记口径）===== */
+    const meWxKb = E.GAN_WX[dayGan];
+    const caiWxKb = WX_KE[meWxKb], yinWxKb = Object.keys(SHENG2).filter(function(k){ return SHENG2[k]===meWxKb; })[0], shiWxKb = SHENG2[meWxKb];
+    const caiGoodKb = xy.good.indexOf(caiWxKb) >= 0;
+    const POSNAMEKb = ['年柱','月柱','日支（坐下）','时柱'];
+    const SCALEKb = ['年上：起步上亿，生意做开是几十亿的量级','月上：千万到亿之间','坐下：百万到千万，能守得住','时上：几十万到百万，多是后半程才起来'];
+    const caiPosKb = [];
+    [0,1,2,3].forEach(function(i){
+      const p = P[i];
+      if(i!==2 && ['正财','偏财'].indexOf(E.shishen(dayGan, p.gan))>=0) caiPosKb.push(i);
+      else if(['正财','偏财'].indexOf(E.shishen(dayGan, p.cang[0]))>=0) caiPosKb.push(i);
+    });
+    let wealthKb = '';
+    if(st.pct < 45 && cai.n >= 2) wealthKb = '身弱财旺：钱看得见摸不着，赚进来也留不住，往往一有钱就出事；先修"担得住"（印、比劫），再谈做大。';
+    else if(st.pct >= 55 && cai.n <= 1) wealthKb = '身强财弱：比劫夺财，容易被人借、被人分，付出多回报少；财要落在"看得清的人与合同"上，别做无凭据的买卖。';
+    else if(st.pct >= 55 && cai.n >= 2) wealthKb = '身强财旺：身财两停，财是喜神，八成以上都能落到手里；敢做大，但要防比劫来分。';
+    else if(st.pct < 45) wealthKb = '身弱财不旺：不靠猛冲，靠稳定现金流与人情往来慢慢积；合伙与借贷一律落纸，别替人兜。';
+    else wealthKb = '财星中和：赚得到也守得住，属于细水长流型，规模看行业与运，不看八字硬顶。';
+    if(caiPosKb.length) wealthKb += ` 财星落在 <b>${POSNAMEKb[caiPosKb[0]]}</b>：${SCALEKb[caiPosKb[0]]}。`;
+    else wealthKb += ' 盘中财星不显，钱多从"人"与"技艺"上过手，靠工资、作品、服务费，少碰囤货与重资产。';
+    const luZhiKb = {甲:'寅',乙:'卯',丙:'巳',戊:'巳',丁:'午',己:'午',庚:'申',辛:'酉',壬:'亥',癸:'子'}[dayGan];
+    const meansKb = [];
+    if(P.some(function(p){ return p.zhi === luZhiKb; })) meansKb.push('禄（' + luZhiKb + '）在命：靠自己的手脚与身份得财，越干越有');
+    if(caiPosKb.indexOf(2) >= 0) meansKb.push('财坐日支：配偶或自家生意带财');
+    if(caiPosKb.indexOf(1) >= 0) meansKb.push('财透月上：靠平台、单位、客户资源得财');
+    if(P[0].gan && pair(P[0].gan, dayGan, GANHE_P)) meansKb.push('年干合日主：靠长辈、老关系牵线得财');
+    if(P.some(function(p){ return ['辰','戌','丑','未'].indexOf(p.zhi) >= 0; })) meansKb.push('命带财库（辰戌丑未）：有库就能存，身强身弱都该有自己的生意');
+    if(meansKb.length) wealthKb += ' 得财手段：' + meansKb.join('；') + '。';
+    if(rich.n >= 2 && cai.n >= 1) wealthKb += ' <b>比劫多而见财，先防被分：担保、代持、合账一律写清。</b>';
+
+    /* ===== 学历篇（笔记口径）===== */
+    const yinFitKb = xy.good.indexOf(yinWxKb) >= 0, shiFitKb = xy.good.indexOf(shiWxKb) >= 0;
+    const yinHurt = P.some(function(p){ return p.cang.some(function(c){ return E.shishen(dayGan,c)==='正印' && pair(p.zhi, dayGan==='x'?'':p.zhi, CHONG); }); });
+    let xueKb = '', xueRankKb = '';
+    if(st.pct < 45 && yin.n >= 1 && yinFitKb) xueKb = '身弱见正印为喜：科班出身的路子，正印主自我约束，读书考试这类有标准答案的事最省力；印不受伤，学历能拿住。';
+    else if(st.pct >= 55 && shi.n >= 1 && shiFitKb) xueKb = '身强喜食伤：靠实操、技术、作品拿学历更顺，偏理工与应用型，死记硬背反而慢。';
+    else if(st.pct >= 55 && yin.n >= 2) xueKb = '身强印重：印成惰性，容易被照顾得太好而不思进；学历一般，得靠外力逼一逼。';
+    else if(cai.n >= 3 && yinFitKb) xueKb = '财旺破印：书读不进去，早出社会；赚钱的直觉比课本强，靠经验与证书补学历更实际。';
+    else if(yin.n === 0) xueKb = '八字不见印星：学历不高，靠实践与自学，凡事先做再补理论；缺印的人也不爱按规矩来。';
+    else xueKb = '印与食伤都不算旺：学习靠实践堆出来的经验，边做边学、跟人学比闭门读更有效。';
+    const yinPosKb = [], shiPosKb = [];
+    [0,1,2,3].forEach(function(i){
+      const p = P[i];
+      if(i!==2 && ['正印','偏印'].indexOf(E.shishen(dayGan,p.gan))>=0) yinPosKb.push(i);
+      else if(['正印','偏印'].indexOf(E.shishen(dayGan,p.cang[0]))>=0) yinPosKb.push(i);
+      if(i!==2 && ['食神','伤官'].indexOf(E.shishen(dayGan,p.gan))>=0) shiPosKb.push(i);
+      else if(['食神','伤官'].indexOf(E.shishen(dayGan,p.cang[0]))>=0) shiPosKb.push(i);
+    });
+    const RANKKb = ['年上：名校或研究生、博士生这一档','月令：一本到重本','坐下：本科到普通一本','时柱：二本以下、大专'];
+    if(yinPosKb.length) xueRankKb = RANKKb[yinPosKb[0]];
+    else if(shiPosKb.length) xueRankKb = RANKKb[shiPosKb[0]] + '（以食伤论，偏技艺路线）';
+    const wenliKb = wz['木'] + wz['火'] >= wz['金'] + wz['水'] ? '木火偏旺：文科（语文、英语、哲学、历史）比理科省力' : '金水偏旺：理科（数学、物理、化学）比文科省力，逻辑强于表达';
+
+    /* ===== 五行喜忌 · 病位（十天干 + 极旺极衰）===== */
+    const DAYGAN_XY = {
+      甲:{x:'喜庚金（见庚则贵）、喜壬水（活木得润），火水同现最好',j:'不喜土重克水（财坏印，燥土更忌）；活木忌坏根，根坏易病'},
+      乙:{x:'喜庚金（合庚则贵）、喜丙火同现（花木朝阳）',j:'不喜单独旺水（水多则腐）、不喜燥土，辛金雕琢太过反而伤'},
+      丙:{x:'喜壬水（日照江河，名气大）、喜甲木生扶',j:'不喜辛金（贪合）与癸水（乌云遮日），通根最怕被冲坏'},
+      丁:{x:'喜庚金、喜甲木（灯得薪则明）',j:'忌丙火夺光、忌癸水灭灯；无根之丁怕落地，落地见午为灾'},
+      戊:{x:'喜甲木疏土（土得疏才活）、喜庚金泄秀、身强喜壬水',j:'忌旺木坏根、身弱忌旺水（水多土散）'},
+      己:{x:'喜甲木疏、喜丙火暖（冬月尤其）、喜辛金泄',j:'忌旺水冲刷（水多土散）、忌己土再旺（比劫争）'},
+      庚:{x:'喜湿土生（辰、丑）、喜丁火炼（火炼真金）、喜甲木',j:'忌戊己土重埋金、忌水多，根怕被合被冲'},
+      辛:{x:'喜丙火（合丙则贵）、喜壬水洗淘（金白水清）',j:'忌土重埋金、忌丁火（丁弱则烟熏），辛金怕旺火'},
+      壬:{x:'喜丙火（日照江河）、喜庚金生水、喜甲木疏泄',j:'忌戊土（水浑）、忌火土一起旺，根怕被合'},
+      癸:{x:'喜庚辛金生、喜乙木（雨露润木）',j:'忌己土（浊水）、忌旺火，无根之癸怕见旺土'}
+    };
+    const wxKeys = ['木','火','土','金','水'];
+    const wxSumKb = wxKeys.reduce(function(a,k){ return a + (wz[k]||0); }, 0) || 1;
+    const wxTopKb = wxKeys.slice().sort(function(a,b){ return (wz[b]||0)-(wz[a]||0); })[0];
+    const wxLowKb = wxKeys.slice().sort(function(a,b){ return (wz[a]||0)-(wz[b]||0); })[0];
+    const WX_BING = {
+      火:'火多失眠：熬夜伤神、心脑血管与血压，也容易因冲动破财（生于巳午未月更验）',
+      金:'金多血光：外伤、车祸、开刀手术、骨折，也主破财（生于申酉戌月更验）',
+      土:'土多肿瘤：结节、女性子宫肌瘤与乳腺增生，男性肠胃肿瘤，性偏踏实反应慢（生于辰戌丑未月更验）',
+      水:'水多淫荡：好色纵欲，泌尿与生殖系统易出问题（生于亥子丑月更验）',
+      木:'木多忧郁：操心焦虑、想得多、爱面子，郁郁不乐（生于寅卯辰月更验）'
+    };
+    const WX_RUO = {
+      木:'木弱：肝胆、免疫、眼干眼涩、视力下降',
+      火:'火弱：心脏血液、高血压、血栓脑梗、心脑血管',
+      金:'金弱：肺与呼吸、鼻炎咽喉、皮肤与皮外伤',
+      土:'土弱：脾胃消化、淋巴、胃部',
+      水:'水弱：肾与泌尿、前列腺，女性子宫与乳腺'
+    };
+    const wxBingKb = ((wz[wxTopKb]||0)/wxSumKb >= 0.34 ? '<b>' + WX_BING[wxTopKb] + '</b>。' : '')
+      + ((wz[wxLowKb]||0) <= 0.6 ? WX_RUO[wxLowKb] + '。' : '');
+
+    /* ===== 三现口诀表 ===== */
+    const sanxHTMLKb = sanx.length ? sanx.map(function(x){
+      const hitY = [];
+      for(let i=0;i<6;i++){
+        const y = new Date().getFullYear() + i, g2 = E.liunian(y);
+        if(!x.tgt.length) continue;
+        if(x.tgt.indexOf(E.shishen(dayGan, g2[0]))>=0 || x.tgt.indexOf(E.shishen(dayGan, g2[1]))>=0) hitY.push(y + ' ' + g2);
+      }
+      return `<div class="pread"><h4>${x.k}${x.n>1?'（' + x.n + '现）':''}</h4><p>命局：${x.where||'—'}。${x.say}${hitY.length?'<br><b>应期：'+hitY.join('、')+'</b>':''}</p></div>`;
+    }).join('') : '<p>命局没有到「三现」的程度（十神与刃、七杀、比劫的年月布局都不成三现），不必按口诀防，按旺衰与流年看即可。</p>';
+
     let xue = '';
     if(yin.n >= 2 && yin.n >= shi.n) xue = '印星有力：走系统学习、考证、研究的路子最省力，读书考试这类"有标准答案"的事对你友好；学历或专业资质是你能直接换成钱的资产。';
     else if(shi.n >= 2) xue = '食伤偏旺：脑子快、表达强，动手与创作类的事上手极快，但坐不住长线；靠作品、口才、技术落地比死读书见效快。';
     else if(guan.n >= 2) xue = '官杀成势：纪律性强，适合有明确规则与考核的环境（体制、大机构、标准化考试），压力越大反而越出成绩。';
-    else xue = '印与食伤都不算旺：学习靠实践堆出来的经验，边做边学、跟人学比闭门读更有效。';
+    else xueKb = '印与食伤都不算旺：学习靠实践堆出来的经验，边做边学、跟人学比闭门读更有效。';
 
     let love = '';
     if(o.gender === '男'){
@@ -3099,7 +3268,11 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
         <div class="pread"><h4>日主与性格</h4><p><b>${dayGan}${GAN_TALK[dayGan][0]}</b>。${GAN_TALK[dayGan][1]}</p></div>
         <div class="pread"><h4>强弱与取舍</h4><p>${st.label}（助 ${st.score} ／ 损 ${st.sun}，助占 ${st.pct}%${st.cong?'，论从格':''}）。${STR_TALK[st.label]} 喜 <b>${xy.good.join('、')}</b>，忌 <b>${xy.bad.join('、')}</b>${xy.lack.length?`；盘中 ${xy.lack.join('、')} 偏少，遇这些年份容易感觉"差一口气"`:''}。</p></div>
         <div class="pread"><h4>格局</h4><p>月令本气为 <b>${ge}</b>，取 <b>${geName}</b>${tou?'，且透于干上，格清而有担当，成事多在这一路上':'，未透干，成格要看大运能不能把它托起来'}。财 ${cai.n}、官 ${guan.n}、印 ${yin.n}、食伤 ${shi.n}、比劫 ${rich.n}（含藏干计半分）。</p></div>
-        <div class="pread"><h4>学业与才华</h4><p>${xue}</p></div>
+        <div class="pread"><h4>财富与用钱</h4><p>${wealthKb}</p></div>
+        <div class="pread"><h4>学业与才华</h4><p>${xue}${xueRankKb?`<br>根气位置：<b>${xueRankKb}</b>`:''}<br>${wenliKb}。</p></div>
+        <div class="pread"><h4>五行喜忌与病位（十天干）</h4><p><b>${dayGan}</b>：${DAYGAN_XY[dayGan].x}；${DAYGAN_XY[dayGan].j}。<br>盘中 <b>${wxTopKb}</b> 最旺、<b>${wxLowKb}</b> 最弱：${wxBingKb||'五行比较平均，按下面的极旺极衰条对'}。</p></div>
+        <div class="block-hd" style="margin:14px 0 6px"><b style="font-size:12.5px">三现口诀</b><em>命局三现、运年再现即为应期</em></div>
+        ${sanxHTMLKb}
         <div class="pread"><h4>婚姻与感情</h4><p>${love}</p></div>
         <div class="pread"><h4>适合的行业</h4><p>${ind}</p></div>
         <div class="pread"><h4>未来三年</h4><p>${three.join('<br>')}</p></div>
@@ -3737,6 +3910,65 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
           }).join('') + '</tr></table></div>';
     }
 
+    /* ===== 定用神（本门笔记 17 条）===== */
+    const gGan = function(g){ for(let i=1;i<=9;i++){ if(q.tianGan && q.tianGan[i] === g) return i; } return 0; };
+    const gDoor = function(d){ for(let i=1;i<=9;i++){ if(q.doors && q.doors[i] === d) return i; } return 0; };
+    const gStar = function(x){ for(let i=1;i<=9;i++){ if(q.tianStar && q.tianStar[i] === x) return i; } return 0; };
+    const gGod = function(x){ for(let i=1;i<=9;i++){ if(q.gods && q.gods[i] === x) return i; } return 0; };
+    const dayG = b.pillars[2].gan, shiG = b.pillars[3].gan, yrG = b.pillars[0].gan, moG = b.pillars[1].gan;
+    const dayGong = gGan(dayG);
+    const relToDay = function(g2){
+      if(!g2 || !dayGong) return '—';
+      const a = GONG_WX[g2], bb = GONG_WX[dayGong];
+      if(!a || !bb) return '—';
+      if(a === bb) return '比和';
+      if(SHENG2[a] === bb) return '生我·助';
+      if(WX_KE[a] === bb) return '克我·受制';
+      if(SHENG2[bb] === a) return '我生·费力';
+      return '我克·可控';
+    };
+    const stateOf = function(g2){
+      if(!g2) return '未上盘';
+      const f = (q.flags && q.flags[g2]) || [], out = [];
+      if(f.indexOf('空亡') >= 0) out.push('空');
+      if(f.indexOf('击刑') >= 0) out.push('刑');
+      if(f.indexOf('入墓') >= 0) out.push('墓');
+      if(f.indexOf('门破') >= 0) out.push('破');
+      if(q.horse && ZHI2GONG[q.horse] === g2) out.push('马');
+      return out.length ? out.join('') : '净';
+    };
+    const ysItems = [
+      ['本人', '日干 ' + dayG, dayGong, '全盘以它为主，先看它落宫的旺衰与四害'],
+      ['事体', '时干 ' + shiG, gGan(shiG), '所问这件事的载体'],
+      ['长辈 / 年运', '年干 ' + yrG, gGan(yrG), '年干为长辈；流年运势另看太岁宫'],
+      ['兄弟 / 同事', '月干 ' + moG, gGan(moG), '同辈与合伙的一方'],
+      ['一年运势', '太岁 ' + String(nianGZ).slice(1,2), ZHI2GONG[String(nianGZ).slice(1,2)] || 0, '当年地支落宫，吉凶跟着它走'],
+      ['当下进展', '值使 ' + q.fuDoor, q.shiLand, '事走到哪一步，看值使门'],
+      ['大事主事', '值符 ' + q.fuStar, q.fuLand, '大事的主事人与主导权'],
+      ['近期动静', '马星 ' + (q.horse||'—'), q.horse ? ZHI2GONG[q.horse] : 0, '马星动，快、变、走'],
+      ['利润 / 阳宅 / 转机', '生门', gDoor('生门'), '钱与生路都从生门看'],
+      ['资金 / 财务', '戊', gGan('戊'), '戊为资本、周转'],
+      ['婚姻 / 合作 / 人缘', '六合', gGod('六合'), '合者为成、为人'],
+      ['对手 / 仇人 / 阻碍', '庚', gGan('庚'), '庚为阻、为对家'],
+      ['小人 / 暗损', '玄武', gGod('玄武'), '玄武主暗、主小人'],
+      ['灵异 / 缠绕', '螣蛇', gGod('螣蛇'), '虚惊、缠绕、怪事'],
+      ['官灾 / 大病', '白虎', gGod('白虎'), '伤、病、官非之象'],
+      ['坟地 / 阴宅', '死门', gDoor('死门'), '死门主阴、主终'],
+      ['疾病', '天芮', gStar('天芮'), '病星，看病先看它'],
+      ['成绩 / 招标', '景门', gDoor('景门'), '文书、名次、标'],
+      ['开店 / 开业', '开门', gDoor('开门'), '开门主开张、公开之事']
+    ];
+    const ysRows = ysItems.map(function(it){
+      const g2 = it[2];
+      return '<tr><td>' + it[0] + '</td><td>' + it[1] + '</td><td>' + (g2 ? GONG_NAME[g2] : '—') + '</td><td>' + relToDay(g2) + '</td><td>' + stateOf(g2) + '</td></tr>';
+    }).join('');
+    const ysHTML = `<div class="pan-card">
+      <h4>定用神</h4>
+      <p class="pan-note" style="margin:0 0 6px">先定用神、再看落宫：宫旺不旺、有没有空亡四害、与日干宫是生是克。日干＝求测人，时干＝事体。</p>
+      <table class="ystab"><tr><th>事项</th><th>取用</th><th>落宫</th><th>与日干宫</th><th>状态</th></tr>${ysRows}</table>
+      <p class="pan-note" style="margin:6px 0 0">内盘（坎一艮八震三巽四）主近、主内；外盘（离九坤二兑七乾六）主远、主外。用神落内盘，事在眼前；落外盘，事在外头、要动才成。</p>
+    </div>`;
+
     let verdict, vcls;
     if(sc >= 3){ verdict = '局面偏顺，是可成之象'; }
     else if(sc >= 1.5){ verdict = '门星神都还站得住，事能成，但要按它的节奏走'; }
@@ -3775,6 +4007,8 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
           : '时家奇门 · 拆补定局 · 转盘 · 中五寄坤二。宫格上行：八神｜九星，中为天盘干／地盘干，下行为八门；格内小标：<b>空</b> 空亡 · <b>马</b> 马星 · <b>破</b> 门破 · <b>刑</b> 六仪击刑。'}</p>
         ${dyBody}
       </div>
+
+      ${ysHTML}
 
       <div class="pan-card">
         <h4>用神：${useWhat} 落 ${GONG_NAME[useG]}（${GONG_DIR[useG]}）</h4>
@@ -4193,6 +4427,28 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
     if(!o){ out.innerHTML = '<p class="pan-note">先填出生日期。</p>'; return; }
     if(o.y < 1901 || o.y > 2100){ out.innerHTML = '<p class="pan-note">节气表覆盖 1901–2100 年，超出范围暂不能排。</p>'; return; }
     cacheBazi = o;
+    const tail0 = o.unknown ? '（时辰不详，按午时排，时辰相关部分只作参考）' : '';
+    if(Q('#panTstNote')){
+      Q('#panTstNote').innerHTML = o.tst
+        ? `已校正 ${o.off>=0?'+':''}${o.off.toFixed(1)} 分钟 → ${o.y}-${pad(o.m)}-${pad(o.d)} ${pad(o.h)}:${pad(o.mi)}（${shichen(o.h)}时）${tail0}`
+        : '未校正，按钟表时间排' + tail0;
+    }
+    /* 客户端只回执：盘面与断语在老师后台生成 */
+    if(!ADMIN){
+      out.innerHTML = receiptHTML(o);
+      try{
+        const nm0 = (Q('#panName').value||'').trim();
+        const rec = { name: nm0||'未命名', gender:o.gender, birth:Q('#panBirth').value,
+          hourIdx:Q('#panHour').value, min:parseInt(Q('#panMin').value,10)||0,
+          hour:o.unknown?'时辰不详':shichen(o.h)+'时',
+          city:(Q('#panCityBtn')?Q('#panCityBtn').querySelector('span').textContent:''),
+          lon:o.lon||120, tst:!!o.tst, ts:Date.now() };
+        let list = savesGet().filter(function(x){ return !(x.name===rec.name && x.birth===rec.birth && x.hourIdx===rec.hourIdx); });
+        list.unshift(rec); if(list.length > 80) list = list.slice(0,80);
+        savesSet(list); renderSaved();
+      }catch(e){}
+      return;
+    }
     try{
       const r = baziPanel(o);
       out.innerHTML = r.html;
@@ -4234,6 +4490,7 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
   function doQimen(){
     const d = Q('#qmDate').value;
     const out = Q('#panQimenOut');
+    if(!ADMIN){ out.innerHTML = '<p class="pan-note">奇门起局在老师后台操作。你只要在「八字排盘」里填好出生日期·时辰提交，命盘里会附阴盘奇门命盘。</p>'; return; }
     if(!d){ out.innerHTML = '<p class="pan-note">先选起局日期。</p>'; return; }
     const p = d.split('-').map(Number);
     const hh = hourOfVal(Q('#qmHour').value);
@@ -4358,6 +4615,107 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
     }
   });
   renderSaved();
+
+  /* ================= 回执（客户端看到的只有这个） ================= */
+  function receiptHTML(o){
+    const nm = (Q('#panName').value||'').trim() || '这位客户';
+    return `<div class="block">
+      <div class="block-hd"><b>已收到</b><em>提交成功</em></div>
+      <div class="pread"><h4>${nm}${o.gender?' · '+o.gender:''}</h4>
+        <p>出生：<b>${o.y}-${pad(o.m)}-${pad(o.d)} ${pad(o.h)}:${pad(o.mi)}</b>（${o.unknown?'时辰不详':shichen(o.h)+'时'}${o.tst?' · 已校正真太阳时':''}）</p></div>
+      <p class="pan-note">八字命盘、阴盘奇门命盘与逐项解读，由老师在后台按本门口径（滋芸易学门／不工体系）出盘，出好后经客服微信发你。盘面细节不在客户端展开，避免断章取义。</p>
+      <p class="mini-note">要加急或补充资料（现居城市、所问之事），直接发客服微信 Q294776009，备注姓名。</p>
+    </div>`;
+  }
+
+  /* ================= 老师后台（客户端不可见） ================= */
+  let ADMIN = false;
+  try{ ADMIN = sessionStorage.getItem('ws_admin') === '1'; }catch(e){}
+  const ADMIN_PW = '294776009';
+  function tsTxt(t){
+    if(!t) return '';
+    const d = new Date(t);
+    return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function recToO(r){
+    const p = (r.birth||'').split('-').map(Number);
+    const hi = parseInt(r.hourIdx, 10) || 0;
+    const hv = (HOUR_OPTS[hi] && HOUR_OPTS[hi][1] != null) ? HOUR_OPTS[hi][1] : 12;
+    return { y:p[0], m:p[1], d:p[2], h:hv, mi:parseInt(r.min,10)||0,
+             gender:(r.gender === '女' ? '女' : '男'), name:r.name||'',
+             lon:(parseFloat(r.lon)||120), tst:!!r.tst, unknown:(HOUR_OPTS[hi] && /不详/.test(HOUR_OPTS[hi][0])) };
+  }
+  function adminPaint(){
+    const gate = Q('#admGate'), body = Q('#admBody');
+    if(!gate || !body) return;
+    gate.hidden = ADMIN; body.hidden = !ADMIN;
+    const segQ = document.querySelector('#panSeg button[data-pmode="qimen"]');
+    if(segQ) segQ.hidden = !ADMIN;
+    if(ADMIN) adminList();
+  }
+  function adminList(){
+    const box = Q('#admList'); if(!box) return;
+    const list = savesGet();
+    box.innerHTML = '<div class="block-hd"><b>客户提交</b><em>' + list.length + ' 份</em></div>'
+      + (list.length ? list.map(function(r, i){
+          return '<div class="arow"><div><b>' + (r.name||'未命名') + ' · ' + (r.gender||'') + '</b><i>' + fmtSave(r) + ' · 提交 ' + tsTxt(r.ts) + '</i></div>'
+            + '<button type="button" class="mini-btn" data-adm="' + i + '">排盘解读</button></div>';
+        }).join('')
+        : '<p class="mini-note">还没有提交。客户在「排盘」页填完出生日期·时辰点排盘，记录就进这里。</p>');
+  }
+  function adminOpen(i){
+    const r = savesGet()[i]; if(!r) return;
+    const out = Q('#admOut'); if(!out) return;
+    const o = recToO(r);
+    out.innerHTML = '<p class="pan-note">正在出盘…</p>';
+    try{
+      const res = baziPanel(o);
+      out.innerHTML = '<div class="block"><div class="block-hd"><b>' + (r.name||'未命名') + ' 的盘</b><em>' + fmtSave(r) + '</em></div>'
+        + '<p class="mini-note">提交时间 ' + tsTxt(r.ts) + '　·　按本门百分制旺衰 + 滋芸同款阴盘奇门出盘</p></div>'
+        + res.html;
+      wireBazi(res, o);
+      const q = qimenPanel({y:o.y, m:o.m, d:o.d, h:o.h, mi:o.mi, gender:o.gender, type:'ming', yin:true, kind:'other', name:o.name}, 'other');
+      out.insertAdjacentHTML('beforeend', q.html);
+      out.__q = q.q;
+      bindPalaceClicks(out);
+      out.scrollIntoView({behavior:'smooth', block:'start'});
+    }catch(e){
+      out.innerHTML = '<p class="pan-note">出盘失败：' + e.message + '</p>';
+    }
+  }
+  if(Q('#admGo')) Q('#admGo').addEventListener('click', function(){
+    const pw = (Q('#admPw').value||'').trim();
+    if(pw !== ADMIN_PW){ Q('#admTip').textContent = '密码不对，再试一次。'; return; }
+    ADMIN = true;
+    try{ sessionStorage.setItem('ws_admin','1'); }catch(e){}
+    Q('#admPw').value = '';
+    Q('#admTip').textContent = '';
+    adminPaint();
+  });
+  if(Q('#admList')) Q('#admList').addEventListener('click', function(e){
+    const b = e.target.closest('[data-adm]'); if(!b) return;
+    adminOpen(+b.dataset.adm);
+  });
+  if(Q('#admExit')) Q('#admExit').addEventListener('click', function(){
+    ADMIN = false;
+    try{ sessionStorage.removeItem('ws_admin'); }catch(e){}
+    Q('#admOut').innerHTML = '';
+    adminPaint(); go('pan');
+  });
+  (function(){
+    const back = document.querySelector('[data-admback]');
+    if(back) back.addEventListener('click', function(){ go('pan'); });
+    let n = 0, t0 = 0;
+    const hd = document.querySelector('#scr-pan .sec-title h2');
+    if(hd) hd.addEventListener('click', function(){
+      const now = Date.now();
+      if(now - t0 > 1400) n = 0;
+      t0 = now; n++;
+      if(n >= 5){ n = 0; go('admin'); adminPaint(); }
+    });
+    if(location.hash === '#admin'){ setTimeout(function(){ go('admin'); adminPaint(); }, 400); }
+    adminPaint();
+  })();
 
   if(Q('#panGo')) Q('#panGo').addEventListener('click', doBazi);
   if(Q('#qmGo')) Q('#qmGo').addEventListener('click', doQimen);
