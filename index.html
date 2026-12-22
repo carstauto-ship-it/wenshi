@@ -835,19 +835,17 @@ ul,ol{list-style:none}
           <div class="field"><label>姓名<i>（填了就能按名字存档、随时调出）</i></label>
             <input type="text" id="panName" placeholder="如：张三" maxlength="20" autocomplete="off">
           </div>
-          <div class="f2">
-            <div class="field"><label>性别<i class="req">*</i></label>
-              <div class="seg seg-r" id="panSex">
-                <label><input type="radio" name="panSexR" value="男" checked><span>男</span></label>
-                <label><input type="radio" name="panSexR" value="女"><span>女</span></label>
-              </div>
+          <div class="field"><label>性别<i class="req">*</i></label>
+            <div class="seg seg-r" id="panSex">
+              <label><input type="radio" name="panSexR" value="男" checked><span>男</span></label>
+              <label><input type="radio" name="panSexR" value="女"><span>女</span></label>
             </div>
-            <div class="field"><label>出生日期 · 时辰<i class="req">*</i></label>
-              <button type="button" class="pkbtn empty" id="panBirthBtn"><span>点选日期和时辰</span><i>点选 ›</i></button>
-              <input type="hidden" id="panBirth">
-              <input type="hidden" id="panHour">
-              <input type="hidden" id="panMin" value="0">
-            </div>
+          </div>
+          <div class="field"><label>出生日期 · 时辰<i class="req">*</i></label>
+            <button type="button" class="pkbtn empty" id="panBirthBtn"><span>点选日期和时辰</span><i>点选 ›</i></button>
+            <input type="hidden" id="panBirth">
+            <input type="hidden" id="panHour">
+            <input type="hidden" id="panMin" value="0">
           </div>
           <div class="field"><label>出生城市</label>
             <button type="button" class="pkbtn" id="panCityBtn"><span>济南</span><i>改 ›</i></button>
@@ -3600,7 +3598,7 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       hidden.value = sel.y + '-' + pad(sel.m) + '-' + pad(sel.d);
       hHour.value = String(sel.h);
       var mn = Q('#panMin'); if(mn && mn.value === '') mn.value = '0';
-      btn.innerHTML = '<span>' + hidden.value + ' · ' + HOUR_OPTS[sel.h][0].split(' ')[0] + '</span><i>改 ›</i>';
+      btn.innerHTML = '<span>' + hidden.value + '　' + HOUR_OPTS[sel.h][0].split(' ')[0] + '</span><i>改 ›</i>';
       btn.classList.remove('empty');
       wrap.remove();
       hidden.dispatchEvent(new Event('change', {bubbles:true}));
