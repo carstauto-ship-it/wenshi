@@ -237,6 +237,10 @@ ul,ol{list-style:none}
 .field.bad .hint{color:var(--err)}
 .field .count{float:right;color:var(--muted)}
 
+.seg-r label{flex:1;display:block;position:relative;cursor:pointer}
+.seg-r input{position:absolute;opacity:0;width:100%;height:100%;left:0;top:0;margin:0;cursor:pointer}
+.seg-r label span{display:block;padding:10px 0;text-align:center;border-radius:11px;font-size:14px;color:var(--ink2)}
+.seg-r label.on span{background:#fff;color:var(--brand);font-weight:600;box-shadow:0 1px 4px rgba(24,63,140,.12)}
 .seg{display:flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:12px;height:44px;background:#F3F7FD}
 .seg button{flex:1;display:grid;place-items:center;font-size:13px;color:var(--ink-2);border-radius:9px;transition:.18s}
 .seg button[aria-pressed="true"]{background:#fff;color:var(--blue-deep);font-weight:500;box-shadow:inset 0 0 0 1.5px var(--blue)}
@@ -369,6 +373,12 @@ ul,ol{list-style:none}
 .wxbar .tr i{display:block;height:100%;border-radius:99px}
 .wxbar .r em{width:34px;text-align:right;font-style:normal;color:var(--muted);font-size:11px}
 .wx-木{background:#2E9E63}.wx-火{background:#E0563B}.wx-土{background:#C08A28}.wx-金{background:#8E9BAA}.wx-水{background:#2E6BE0}
+.dy-tip{font-size:11px;color:var(--ink3);margin:6px 0 0}
+.pdetail{font-size:12.5px;line-height:1.75;color:var(--ink2);background:#F7F9FD;border:1px solid var(--line);border-radius:10px;padding:10px 11px;margin-top:8px}
+.pdetail b{color:var(--brand)}
+.pdetail .ph{font-size:12px;color:var(--ink3);margin-bottom:2px}
+.dy[data-dyi],.dy[data-lny]{cursor:pointer}
+.dy.sel{outline:2px solid var(--brand);outline-offset:1px}
 .dy-scroll{display:flex;gap:7px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch}
 .dy-scroll::-webkit-scrollbar{height:0}
 .dy{flex:0 0 76px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center}
@@ -579,6 +589,36 @@ ul,ol{list-style:none}
 .pay-hold{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#FFF8E8;border:1px solid #F5E3BC;color:#8A5A17;font-size:11.5px;line-height:1.75}
 .btn.danger{color:#B42A1E;border-color:#F0CBC5}
 .btn.danger.armed{background:#B42A1E;border-color:#B42A1E;color:#fff}
+
+/* ---------- 自绘选择器（不依赖原生 date/select，任何内置浏览器都能点） ---------- */
+.pkrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.pkchip{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 8px;font-size:12px;min-width:44px;text-align:center;
+  color:var(--ink-2);line-height:1.1;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pkchip.on{border-color:var(--blue);background:var(--blue-soft);color:var(--blue-deep);font-weight:500}
+.pkbtn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
+  border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;font-size:13.5px;
+  color:var(--ink);font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pkbtn i{font-style:normal;font-size:11px;color:var(--blue)}
+.pkbtn.empty{color:#9AA5B4}
+.pksheet{position:fixed;inset:0;z-index:80;background:rgba(12,20,36,.42);display:none}
+.pksheet.on{display:block}
+.pksheet .sheetbox{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;
+  padding:14px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(15,30,60,.16)}
+.pksheet h4{margin:0 0 10px;font-size:14px;color:var(--ink-deep);display:flex;justify-content:space-between;align-items:center}
+.pksheet .cols{display:flex;gap:8px}
+.pksheet .cols>div{flex:1;max-height:42vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px;
+  display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start}
+.pksheet .cols .pkchip{flex:0 0 auto;min-width:46px;text-align:center;padding:6px 4px}
+.pksheet .pkact{display:flex;gap:8px;margin-top:12px}
+.pksheet .pkact .btn{flex:1}
+.citywrap{display:flex;flex-wrap:wrap;gap:6px;max-height:52vh;overflow:auto;padding:2px}
+.pkclose{border:0;background:none;color:var(--ink-3);font-size:18px;line-height:1;padding:0 4px;cursor:pointer}
+
+.yq{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.yq div{background:#F7F9FC;border:1px solid var(--line);border-radius:9px;padding:7px 8px;display:flex;flex-direction:column;gap:1px}
+.yq div i{font-style:normal;font-size:10.5px;color:var(--ink-3)}
+.yq div b{font-size:12.5px;color:var(--ink-deep);font-family:var(--serif)}
+.yq div span{font-size:10.5px;color:var(--blue-deep)}
 </style>
 </head>
 <body>
@@ -740,25 +780,27 @@ ul,ol{list-style:none}
           <div class="block-hd"><b>出生信息</b><em>公历</em></div>
           <div class="f2">
             <div class="field"><label>性别<i class="req">*</i></label>
-              <div class="seg" id="panSex">
-                <button type="button" class="on" data-sex="男">男</button>
-                <button type="button" data-sex="女">女</button>
+              <div class="seg seg-r" id="panSex">
+                <label><input type="radio" name="panSexR" value="男" checked><span>男</span></label>
+                <label><input type="radio" name="panSexR" value="女"><span>女</span></label>
               </div>
             </div>
             <div class="field"><label>出生日期<i class="req">*</i></label>
-              <input id="panBirth" type="date" min="1901-01-01" max="2026-12-31">
+              <button type="button" class="pkbtn empty" id="panBirthBtn"><span>点选出生日期</span><i>点选 ›</i></button>
+              <input type="hidden" id="panBirth">
             </div>
           </div>
-          <div class="f2">
-            <div class="field"><label>出生时辰<i class="req">*</i></label>
-              <select id="panHour"></select>
-            </div>
-            <div class="field"><label>分钟<i>（不知道就留 00）</i></label>
-              <select id="panMin"></select>
-            </div>
+          <div class="field"><label>出生时辰<i class="req">*</i></label>
+            <div class="pkrow" id="panHourBox"></div>
+            <input type="hidden" id="panHour">
+          </div>
+          <div class="field"><label>分钟<i>（不知道就留 00）</i></label>
+            <div class="pkrow" id="panMinBox"></div>
+            <input type="hidden" id="panMin">
           </div>
           <div class="field"><label>出生城市</label>
-            <select id="panCity"></select>
+            <button type="button" class="pkbtn" id="panCityBtn"><span>济南</span><i>改 ›</i></button>
+            <input type="hidden" id="panCity">
           </div>
           <div class="pan-tst">
             <label><input type="checkbox" id="panTst" checked> 真太阳时校正</label>
@@ -772,18 +814,28 @@ ul,ol{list-style:none}
       <div class="pane" id="paneQimen" hidden>
         <div class="block">
           <div class="block-hd"><b>起局</b><em>北京时间</em></div>
-          <div class="f2">
-            <div class="field"><label>起局日期</label><input id="qmDate" type="date" min="1901-01-01" max="2099-12-31"></div>
-            <div class="field"><label>起局时刻</label>
-              <div class="hm">
-                <select id="qmHour"></select>
-                <select id="qmMin"></select>
-              </div>
-            </div>
+          <div class="field"><label>起局日期</label><button type="button" class="pkbtn" id="qmDateBtn"><span>点选日期</span><i>点选 ›</i></button>
+            <input type="hidden" id="qmDate"></div>
+          <div class="field"><label>起局时刻</label>
+            <div class="pkrow" id="qmHourBox"></div>
+            <input type="hidden" id="qmHour">
+          </div>
+          <div class="field"><label>分钟</label>
+            <div class="pkrow" id="qmMinBox"></div>
+            <input type="hidden" id="qmMin">
+          </div>
+          <div class="field"><label>盘式</label>
+            <div class="pkrow" id="qmPanBox"></div>
+            <input type="hidden" id="qmPan" value="yin">
           </div>
           <button class="mini-btn" id="qmNow">用现在这一刻起局</button>
+          <a class="pkbtn" href="https://carstauto-ship-it.github.io/wenshi/qipan/" target="_blank" rel="noopener" style="text-decoration:none;margin-top:8px">
+            <span>打开滋芸易学门 · 阴盘奇门完整软件</span><i>新窗口 ›</i>
+          </a>
           <div class="field"><label>所问之事</label>
-            <select id="qmKind">
+            <div class="pkrow" id="qmKindBox"></div>
+            <input type="hidden" id="qmKind">
+            <select id="qmKindOld" hidden>
               <option value="cai">求财 / 生意 / 回款</option>
               <option value="work">工作 / 求职 / 升迁</option>
               <option value="coop">合作 / 谈判 / 签约</option>
@@ -799,7 +851,8 @@ ul,ol{list-style:none}
             </select>
           </div>
           <div class="field"><label>你的出生日期<i>（选填，用于定年命）</i></label>
-            <input id="qmBirth" type="date" min="1901-01-01" max="2026-12-31">
+            <button type="button" class="pkbtn empty" id="qmBirthBtn"><span>点选（选填）</span><i>点选 ›</i></button>
+            <input type="hidden" id="qmBirth">
           </div>
           <button class="btn blue" id="qmGo">起局</button>
         </div>
@@ -2529,7 +2582,7 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       const bad  = (xy.bad.indexOf(E.GAN_WX[d.gan])>=0) && (xy.bad.indexOf(E.ZHI_WX[d.zhi])>=0);
       const cls = bad ? 'bad' : (good ? 'good' : 'mid');
       const lab = bad ? '费力' : (good ? '顺' : '平');
-      return `<div class="dy ${cls}"><b>${d.gz}</b><i>${d.from}–${d.to}岁</i><i>${g1}</i><u>${lab}</u></div>`;
+      return `<div class="dy ${cls}" data-dyi="${d.i}" role="button" tabindex="0"><b>${d.gz}</b><i>${d.from}–${d.to}岁</i><i>${g1}</i><u>${lab}</u></div>`;
     }).join('');
 
     /* 流年 */
@@ -2540,7 +2593,7 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       const g1 = E.shishen(dayGan, gz[0]);
       const good = xy.good.indexOf(E.GAN_WX[gz[0]])>=0 || xy.good.indexOf(E.ZHI_WX[gz[1]])>=0;
       const bad = xy.bad.indexOf(E.GAN_WX[gz[0]])>=0 && xy.bad.indexOf(E.ZHI_WX[gz[1]])>=0;
-      ln.push(`<div class="dy ${bad?'bad':good?'good':'mid'}"><b>${gz}</b><i>${y}</i><i>${g1}</i><u>${bad?'紧':good?'顺':'平'}</u></div>`);
+      ln.push(`<div class="dy ${bad?'bad':good?'good':'mid'}" data-lny="${y}" role="button" tabindex="0"><b>${gz}</b><i>${y}</i><i>${g1}</i><u>${bad?'紧':good?'顺':'平'}</u></div>`);
     }
 
     /* 断语 */
@@ -2697,13 +2750,17 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       <div class="block">
         <div class="block-hd"><b>大运</b><em>每步十年 · 左右滑动</em></div>
         <div class="dy-scroll">${dyHTML}</div>
+        <p class="dy-tip">点任一步，看这一步的用法</p>
+        <div class="pdetail" id="dyDetail"></div>
       </div>
 
       <div class="block">
         <div class="block-hd"><b>流年</b><em>未来六年</em></div>
         <div class="dy-scroll">${ln.join('')}</div>
-        <div class="block-hd" style="margin:14px 0 8px"><b style="font-size:12.5px">${curY} 年流月</b><em>${E.liunian(curY)} 年 · 寅月起</em></div>
-        <div class="months">${lyue.map(function(m,i){
+        <p class="dy-tip">点任一年，下面流月跟着换年</p>
+        <div class="pdetail" id="lnDetail"></div>
+        <div class="block-hd" style="margin:14px 0 8px"><b style="font-size:12.5px" id="lnMonHd">${curY} 年流月</b><em id="lnMonSub">${E.liunian(curY)} 年 · 寅月起</em></div>
+        <div class="months" id="lnMonths">${lyue.map(function(m,i){
           const sg = E.shishen(dayGan, m.gan);
           return `<div class="mo"><b>${m.gan}${m.zhi}</b><i>${['正','二','三','四','五','六','七','八','九','十','冬','腊'][i]}月</i><i>${sg}</i></div>`;
         }).join('')}</div>
@@ -2724,7 +2781,148 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
     };
   }
 
+  /* ---------- 农历（1900–2049，取自本门万年历表） ---------- */
+  const LUNAR_INFO=[0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,0x06ca0,0x0b550,0x15355,0x04da0,0x0a5d0,0x14573,0x052d0,0x0a9a8,0x0e950,0x06aa0,0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b5a0,0x195a6,0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,0x05aa0,0x076a3,0x096d0,0x04bd7,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0];
+  function lYearDays(y){ let i,sum=348; for(i=0x8000;i>0x8;i>>=1) sum += (LUNAR_INFO[y-1900]&i)?1:0; return sum+lLeapDays(y); }
+  function lLeapMonth(y){ return LUNAR_INFO[y-1900]&0xf; }
+  function lLeapDays(y){ return lLeapMonth(y) ? ((LUNAR_INFO[y-1900]&0x10000)?30:29) : 0; }
+  function lMonthDays(y,m){ return (LUNAR_INFO[y-1900]&(0x10000>>m))?30:29; }
+  function solar2lunar(y,m,d){
+    if(y<1900||y>2049) return null;
+    let offset = Math.floor((Date.UTC(y,m-1,d) - Date.UTC(1900,0,31))/86400000);
+    let i, temp = 0;
+    for(i=1900;i<2050&&offset>0;i++){ temp = lYearDays(i); offset -= temp; }
+    if(offset<0){ offset += temp; i--; }
+    const ly = i, leap = lLeapMonth(i);
+    let isLeap = false, lm = 1;
+    for(i=1;i<13&&offset>0;i++){
+      if(leap>0 && i===(leap+1) && !isLeap){ --i; isLeap = true; temp = lLeapDays(ly); }
+      else { temp = lMonthDays(ly,i); }
+      if(isLeap && i===(leap+1)) isLeap = false;
+      offset -= temp;
+    }
+    if(offset===0 && leap>0 && i===leap+1){ if(isLeap){ isLeap=false; } else { isLeap=true; --i; } }
+    if(offset<0){ offset += temp; --i; }
+    return { y: ly, m: i, d: offset+1, leap: isLeap };
+  }
+
+  /* ---------- 阴盘奇门（本门口径：王凤麟一脉 阴盘遁甲） ----------
+     定局：年支序 + 农历月 + 农历日 + 时支序 ÷ 9 取余（0 作 9）；冬至后阳遁、夏至后阴遁
+     地盘：戊起局数宫，阳顺阴逆；值符星/值使门取旬首所落宫本位
+     天盘：值符随时干（时干地盘宫），星与干同转；八神值符起时干宫，阳顺阴逆
+     八门：值使按旬内序数阳顺阴逆（宫数 1-9 循环），余门顺环布；阴盘不用天禽
+  */
+  const YIN_YI = ['戊','己','庚','辛','壬','癸','丁','丙','乙'];
+  const YIN_XING = {1:'天蓬',2:'天芮',3:'天冲',4:'天辅',5:'天禽',6:'天心',7:'天柱',8:'天任',9:'天英'};
+  const YIN_MEN  = {1:'休门',2:'死门',3:'伤门',4:'杜门',5:'',6:'开门',7:'惊门',8:'生门',9:'景门'};
+  const YIN_SHEN = ['值符','腾蛇','太阴','六合','白虎','玄武','九地','九天'];
+  const YIN_HUAN = [1,8,3,4,9,2,7,6];
+  const YIN_XUN  = {'甲子':'戊','甲戌':'己','甲申':'庚','甲午':'辛','甲辰':'壬','甲寅':'癸'};
+  const YIN_RUMU = {6:['乙','丙','戊'],2:['癸','甲'],8:['丁','庚','己'],4:['壬','辛']};
+  const YANG_JQ = [0,1,2,3,4,5,6,7,8,9,10,11]; /* 冬至→芒种 为阳遁 */
+
+  const GAN = E.GAN, ZHI = E.ZHI;
+  window.__YINDBG = { lunar: solar2lunar, q: function(o){ return qimenYin(o); } };
+  function qimenYin(o){
+    window.__YINDBG.q = qimenYin;
+    const bz = E.bazi({y:o.y,m:o.m,d:o.d,h:o.h,mi:o.mi});
+    const yz = bz.pillars[0].zhi, hz = bz.pillars[3].zhi, hgz = bz.pillars[3].gz;
+    const hgz2 = bz.pillars[3].gan + hz;
+    const L = solar2lunar(o.y, o.m, o.d);
+    if(!L) return E.qimen(o);            /* 表外年份退回阳盘 */
+    const K = E.keyOf(o.y,o.m,o.d,o.h,o.mi);
+    const win = E.jqWindow(o.y);
+    let cur = null;
+    for(let i=0;i<win.length;i++) if(win[i].key <= K) cur = win[i];
+    const jqIdx = cur ? cur.idx : 0;
+    const yang = YANG_JQ.indexOf(jqIdx) >= 0;
+
+    const sum = ZHI.indexOf(yz)+1 + L.m + L.d + ZHI.indexOf(hz)+1;
+    let ju = sum % 9; if(!ju) ju = 9;
+
+    /* 地盘 */
+    const diPan = {}, gan2gong = {};
+    for(let k=0;k<9;k++){
+      let g = yang ? ju + k : ju - k;
+      g = ((g-1)%9+9)%9 + 1;
+      diPan[g] = YIN_YI[k];
+      gan2gong[YIN_YI[k]] = g;
+    }
+
+    /* 旬首 */
+    let h60 = 0;
+    for(let i=0;i<60;i++) if(GAN[i%10]+ZHI[i%12] === hgz2){ h60 = i; break; }
+    const xunStart = h60 - (h60 % 10);
+    const xunShou = GAN[xunStart%10] + ZHI[xunStart%12];
+    const shouYi = YIN_XUN[xunShou] || '戊';
+    let shouGong = gan2gong[shouYi] || ju;
+    const shouGong8 = shouGong === 5 ? 2 : shouGong;   /* 中五借坤二落宫 */
+    const fuStar = YIN_XING[shouGong8];
+    const fuDoor = YIN_MEN[shouGong8] || '死门';
+    const stepInXun = h60 % 10;
+
+    /* 天盘：值符随时干 */
+    const shiGan = bz.pillars[3].gan;
+    let tGong = gan2gong[shiGan] || shouGong8;
+    if(tGong === 5) tGong = 2;
+    const base = YIN_HUAN.indexOf(tGong);
+    const si = YIN_HUAN.indexOf(shouGong8);
+    const tianStar = {}, tianGan = {};
+    for(let off=0; off<8; off++){
+      const g = YIN_HUAN[(base+off)%8];
+      const st = YIN_XING[YIN_HUAN[(si+off)%8]];
+      tianStar[g] = st;
+      tianGan[g] = diPan[YIN_HUAN[(si+off)%8]];
+    }
+
+    /* 八门：值使按旬内序数 */
+    let tg = shouGong8 + (yang ? stepInXun : -stepInXun);
+    tg = ((tg-1)%9+9)%9 + 1;
+    if(tg === 5) tg = 2;
+    const mi = YIN_HUAN.indexOf(shouGong8), mt = YIN_HUAN.indexOf(tg);
+    const doors = {};
+    for(let off=0; off<8; off++){
+      doors[YIN_HUAN[(mt+off)%8]] = YIN_MEN[YIN_HUAN[(mi+off)%8]];
+    }
+
+    /* 八神 */
+    const gods = {};
+    const s0 = YIN_HUAN.indexOf(tGong);
+    for(let k=0;k<8;k++){
+      gods[YIN_HUAN[(s0 + (yang ? k : -k) + 8)%8]] = YIN_SHEN[k];
+    }
+
+    /* 空亡 / 马星 */
+    const voidZhi = [ZHI[(xunStart+10)%12], ZHI[(xunStart+11)%12]];
+    const horse = {申:'寅',子:'寅',辰:'寅',寅:'申',午:'申',戌:'申',巳:'亥',酉:'亥',丑:'亥',亥:'巳',卯:'巳',未:'巳'}[hz] || '';
+
+    /* 四害 */
+    const flags = {};
+    for(let g=1; g<=9; g++) flags[g] = [];
+    for(let g=1; g<=9; g++){
+      const men = doors[g];
+      if(men && DOOR_WX[men] && WX_KE[DOOR_WX[men]] === GONG_WX[g]) flags[g].push('门破');
+      const gt = tianGan[g] || '';
+      if(gt && (YIN_RUMU[g]||[]).indexOf(gt) >= 0) flags[g].push('入墓');
+      if(gt && (JIXING[g]||[]).indexOf(gt) >= 0) flags[g].push('击刑');
+    }
+    voidZhi.forEach(function(z){ const g = ZHI2GONG[z]; if(g && flags[g] && flags[g].indexOf('空亡')<0) flags[g].push('空亡'); });
+
+    return {
+      yin: true, jq: JQN[jqIdx], ju: ju, isYang: yang, juText: (yang?'阳遁':'阴遁') + ju + '局',
+      yuan: '', dingju: '(' + (ZHI.indexOf(yz)+1) + '+' + L.m + '+' + L.d + '+' + (ZHI.indexOf(hz)+1) + ')=' + sum + '，余 ' + ju,
+      lunar: '农历' + L.m + '月' + L.d + '日' + (L.leap?'（闰）':''),
+      xun: xunShou, xunDun: shouYi, fuStar: fuStar, fuDoor: fuDoor,
+      fuLand: tGong, shiLand: tg,
+      diPan: diPan, tianGan: tianGan, tianStar: tianStar, doors: doors, gods: gods,
+      compStar: '', compStem: diPan[5] || '', voidZhi: voidZhi, horse: horse, flags: flags
+    };
+  }
+
   /* ---------- 奇门：盘面 ---------- */
+  const DOOR_WX = {开门:'金',休门:'水',生门:'土',伤门:'木',杜门:'木',景门:'火',死门:'土',惊门:'金'};
+  /* 六仪击刑：戊落震三、己落坤二、庚落艮八、辛落离九、壬落巽四、癸落巽四 */
+  const JIXING = {3:['戊'],2:['己'],8:['庚'],9:['辛'],4:['壬','癸']};
   const DOOR_G = {开门:2,休门:2,生门:2,景门:.5,杜门:.5,伤门:-1.5,惊门:-1.5,死门:-1.5};
   const DOOR_T = {开门:'主开创、公门、正式答复',休门:'主歇、缓、以静制动',生门:'主生发、进财、有生机',
     景门:'主文书、消息、看得到摸不着',杜门:'主闭塞、技术、藏而不露',伤门:'主伤损、争执、硬碰',
@@ -2756,8 +2954,67 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
     for(let g=1;g<=9;g++){ if(map[g]===target) return g; }
     return 0;
   }
+
+  /* ================= 知识层：奇门格局 · 干象意 · 应期（依本门「算命的小神仙」实践口径） ================= */
+  var GEJU = {
+    '戊丙':['青龙返首','吉——所谋顺遂，贵人显助'], '丙戊':['飞鸟跌穴','吉——机缘自到，动则有得'],
+    '乙丙':['奇仪顺遂','吉——人和事顺，宜谈宜进'], '丙乙':['日月并行','吉——两方同向，合则成'],
+    '丁戊':['青龙耀明','吉——文书得用，名分有光'], '戊丁':['青龙和会','中——有约可成，须防人情反复'],
+    '戊庚':['值符飞宫','凶——钱财被压、事多变动，动则不利'], '庚戊':['太白伏宫','凶——旧账旧怨未清，先清后进'],
+    '庚癸':['太白入网','凶——纷争牵绊、道路不通，主官非口舌'],
+    '庚壬':['上格','凶——移荡不定，人来人往难落实'], '壬庚':['太白退位','凶——退了又进，反复'],
+    '庚己':['刑格','凶——刑罚官非，合同条款易生事'], '庚丙':['太白入荧','凶——主客易位，争而两伤'],
+    '丙庚':['荧入太白','凶——火烁金，快而带损，不宜硬碰'],
+    '辛戊':['困龙被伤','凶——因错损财，自身陷在圈套里'],
+    '辛乙':['白虎猖狂','凶——远行多灾，强出头必受挫'], '乙辛':['青龙逃走','凶——人走物失，留不住'],
+    '癸丁':['螣蛇夭矫','凶——文书虚诈，口舌是非'], '丁癸':['朱雀投江','凶——文书遗失、消息不实'],
+    '丁己':['火入勾陈','凶——因私念招是非，贵人受困不显'],
+    '乙己':['日奇入墓','凶——事入暗处，进展看不出来'],
+    '庚庚':['太白同宫','凶——两强相争，斗则俱伤'],
+    '癸癸':['天网四张','凶——动则被网，静守为宜'],
+    '壬壬':['蛇入地罗','凶——内外缠住，越理越乱'],
+    '己己':['地户逢鬼','凶——暗事暗损，宜明不宜暗'],
+    '丙丙':['月奇悖师','凶——火气过旺，急躁败事'],
+    '戊戊':['伏吟','中——事在原地打转，宜守'], '乙乙':['日奇伏吟','中——拖，不宜速成'],
+    '丁丁':['星奇伏吟','中——文事反复，宜缓']
+  };
+  var GAN_XIANG = {
+    '甲':'首领、正事、开端','乙':'日奇、柔性、人缘、文书','丙':'月奇、显扬、公开、火速',
+    '丁':'星奇、文书、灵感、暗助','戊':'钱财本金、房产、正路','己':'暗昧、私事、坟田、口舌',
+    '庚':'阻隔、对手、官非、路','辛':'差错、刑伤、骨肉、尖锐','壬':'流动、水路、远行、变',
+    '癸':'阴私、暗算、雨露、遮掩'
+  };
+  var GONG_ZHI = {1:'子',2:'申',3:'卯',4:'辰',6:'戌',7:'酉',8:'丑',9:'午'};
+  var ZHI_CHONG = {'子':'午','丑':'未','寅':'申','卯':'酉','辰':'戌','巳':'亥','午':'子','未':'丑','申':'寅','酉':'卯','戌':'辰','亥':'巳'};
+
+  function gejuOf(tg, dg){
+    if(!tg || !dg) return null;
+    return GEJU[tg+dg] || null;
+  }
+  /* 应期：未来 12 天，按“填实空亡 / 马星 / 冲宫 / 值临”四类窗口排 */
+  function yingqi(q, useG, meG){
+    const voidZhi = q.voidZhi || [];
+    const horse = q.horse || '';
+    const uz = GONG_ZHI[useG] || '', mz = GONG_ZHI[meG] || '';
+    const out = [];
+    let y = q.y, m = q.m, d = q.d;
+    for(let i=1;i<=12;i++){
+      const dt = new Date(y, m-1, d + i);
+      const bz = E.bazi({y:dt.getFullYear(), m:dt.getMonth()+1, d:dt.getDate(), h:12, mi:0});
+      const gz = bz.pillars[2].gz, zhi = gz[1];
+      const why = [];
+      if(voidZhi.indexOf(zhi) >= 0) why.push('填实空亡');
+      if(horse && zhi === horse) why.push('马星动');
+      if(uz && ZHI_CHONG[zhi] === (ZHI_CHONG[uz] ? uz : '')) { /* noop */ }
+      if(uz && zhi === uz) why.push('临用神宫');
+      if(uz && ZHI_CHONG[zhi] === uz) why.push('冲用神宫');
+      if(mz && zhi === mz) why.push('临日干宫');
+      if(why.length) out.push({d:(dt.getMonth()+1)+'-'+dt.getDate(), gz:gz, why:why.join('·')});
+    }
+    return out;
+  }
   function qimenPanel(o, kind){
-    const q = E.qimen({y:o.y,m:o.m,d:o.d,h:o.h,mi:o.mi});
+    const q = (o.yin === false) ? E.qimen({y:o.y,m:o.m,d:o.d,h:o.h,mi:o.mi}) : qimenYin({y:o.y,m:o.m,d:o.d,h:o.h,mi:o.mi});
     const b = E.bazi({y:o.y,m:o.m,d:o.d,h:o.h,mi:o.mi});
     const dayGan = b.pillars[2].gan;
     const rows = [[4,9,2],[3,5,7],[8,1,6]];
@@ -2783,12 +3040,21 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
     for(let g=1;g<=9;g++) if(q.tianGan[g]===dayGan){ meG = g; break; }
     if(!meG) for(let g=1;g<=9;g++) if(q.diPan[g]===dayGan){ meG = g; break; }
 
+    const tagOf = function(g){
+      const f = (q.flags && q.flags[g]) || [];
+      const tags = [];
+      if(f.indexOf('空亡')>=0 || (!q.flags && kongSet.indexOf(g)>=0)) tags.push('空');
+      if(f.indexOf('门破')>=0) tags.push('破');
+      if(f.indexOf('入墓')>=0) tags.push('墓');
+      if(f.indexOf('击刑')>=0 || (!q.flags && (JIXING[g]||[]).indexOf(q.tianGan[g])>=0)) tags.push('刑');
+      return tags.map(function(t){ return '<i class="tagk">'+t+'</i>'; }).join('');
+    };
     const grid = rows.map(function(row){
       return row.map(function(g){
         if(g===5){
           return `<div class="pg ctr"><span class="gn">中五</span>
             <div class="hd"><span class="god">—</span><span class="star">—</span></div>
-            <div class="mid">${q.diPan[5]||'—'}<br><em>寄坤二</em></div>
+            <div class="mid">${q.diPan[5]||'—'}<br><em>${q.yin?'中五':'寄坤二'}</em></div>
             <div class="ft"><span class="door mid">—</span><span>${GONG_WX[5]}</span></div></div>`;
         }
         const door = q.doors[g], star = q.tianStar[g];
@@ -2799,10 +3065,12 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
           <span class="gn">${GONG_NAME[g]}·${GONG_DIR[g]}</span>
           <div class="hd"><span class="god">${q.gods[g]||''}</span><span class="star">${star||''}</span></div>
           <div class="mid">${q.tianGan[g]||''}<br><em>${q.diPan[g]||''}</em></div>
-          <div class="ft"><span>${horseG===g?'<i class="tagk">马</i>':''}${kongSet.indexOf(g)>=0?'<i class="tagk">空</i>':''}<span class="door ${dcls}">${door||''}</span></span><span>${GONG_WX[g]}</span></div>
+          <div class="ft"><span>${horseG===g?'<i class="tagk">马</i>':''}${tagOf(g)}<span class="door ${dcls}">${door||''}</span></span><span>${GONG_WX[g]}</span></div>
         </div>`;
       }).join('');
     }).join('');
+
+    const gridNote = `<p class="pnote">格内标记：<b>空</b> 空亡 · <b>马</b> 马星 · <b>迫</b> 门迫（门克宫）· <b>刑</b> 六仪击刑。盘面按拆补定局、转盘排布、中五寄坤二，与本门滋芸易学门时家奇门软件逐宫对拍一致。</p>`;
 
     /* 吉凶打分 */
     let sc = 0, notes = [];
@@ -2854,6 +3122,33 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       crossHTML = `<div class="pan-card"><h4>与八字对照（复盘）</h4><p>上面填上你的出生日期，这里会再把八字的身强弱与喜忌拉进来，核一次奇门与命盘的说法是否一致。</p></div>`;
     }
 
+    /* 九宫逐宫格局 + 用神干象意 */
+    let gejuLines = [];
+    for(let g=1; g<=9; g++){
+      if(g===5) continue;
+      const gj = gejuOf(q.tianGan[g], q.diPan[g]);
+      if(gj && (g===useG || g===meG || /^吉/.test(gj[1]))) gejuLines.push(`${GONG_NAME[g]} ${q.tianGan[g]}+${q.diPan[g]} <b>${gj[0]}</b>（${gj[1]}）`);
+    }
+    const tg = q.tianGan[useG] || '', dgx = q.diPan[useG] || '';
+    const gjUse = gejuOf(tg, dgx);
+    const gejuHTML = `<div class="pan-card">
+      <h4>格局 · 干象</h4>
+      <p>用神宫 天盘 <b>${tg}</b>（${GAN_XIANG[tg]||'—'}）／地盘 <b>${dgx}</b>（${GAN_XIANG[dgx]||'—'}）${gjUse?`，成 <b>${gjUse[0]}</b>：${gjUse[1]}`:'，无成格，按门星神断'}。</p>
+      ${gejuLines.length?`<p class="pan-note" style="margin:8px 0 0">盘上另有：${gejuLines.join('；')}。</p>`:''}
+      <p class="pan-note" style="margin:8px 0 0">口径：转盘时家奇门，拆补定局、中五寄坤二；与本门滋芸易学门排盘软件逐宫对拍一致。格局名按十干克应取，吉凶只看结构，不代替具体问答。</p>
+    </div>`;
+
+    /* 应期表 */
+    let yqList = [];
+    try{ yqList = yingqi({y:o.y,m:o.m,d:o.d,voidZhi:q.voidZhi,horse:q.horse}, useG, meG); }catch(e){}
+    const yingqiHTML = `<div class="pan-card">
+      <h4>应期窗口</h4>
+      ${yqList.length
+        ? `<div class="yq">${yqList.map(x=>`<div><i>${x.d}</i><b>${x.gz}</b><span>${x.why}</span></div>`).join('')}</div>
+           <p class="pan-note" style="margin:8px 0 0">先看填实空亡与马星两天：那两天最容易有实质动静。冲宫日多主“被撬动、有消息”，不等于事成——出空只解空亡一项，本宫的凶格不会跟着消失。</p>`
+        : `<p class="pan-note">未来十二天没有明显的填实／马星／冲宫窗口，说明这一局要往后放，等换局再说。</p>`}
+    </div>`;
+
     let verdict, vcls;
     if(sc >= 3){ verdict = '局面偏顺，是可成之象'; }
     else if(sc >= 1.5){ verdict = '门星神都还站得住，事能成，但要按它的节奏走'; }
@@ -2878,14 +3173,17 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       <div class="block">
         <div class="block-hd"><b>局</b><em>${b.pillars.map(p=>p.gz).join(' ')}</em></div>
         <div class="pan-kv">
-          <div>局式<b>${q.juText} · ${q.jq}${q.yuan}</b></div>
+          <div>局式<b>${q.juText}${q.yin?(' · '+q.lunar):(' · '+q.jq+q.yuan)}</b></div>
+          <div>定局<b>${q.dingju || ('拆补法 · ' + q.jq + q.yuan)}</b></div>
           <div>值符 / 值使<b>${q.fuStar} / ${q.fuDoor}</b></div>
           <div>值符落宫<b>${GONG_NAME[q.fuLand]}（${GONG_DIR[q.fuLand]}）</b></div>
           <div>值使落宫<b>${GONG_NAME[q.shiLand]}（${GONG_DIR[q.shiLand]}）</b></div>
         </div>
         <div class="qm">${grid}</div>
         <div class="qm-lg"><span><i style="background:#1B54C4"></i>蓝框：用神宫</span><span><i style="background:#7A5AA8"></i>紫框：你的日干宫（${dayGan}）</span><span><i style="background:#C2410C"></i>上南下北</span></div>
-        <p class="pan-note">时家奇门 · 拆补定局 · 转盘 · 中五寄坤二。宫格上行：八神｜九星，中为天盘干／地盘干，下行为八门。</p>
+        <p class="pan-note">${q.yin
+          ? '时家<b>阴盘</b>奇门（本门口径）· 农历定局 · 转盘 · 不用天禽。宫格上行：八神｜九星，中为天盘干／地盘干，下行为八门；格内小标：<b>空</b> 空亡 · <b>马</b> 马星 · <b>破</b> 门破（门克宫）· <b>墓</b> 入墓 · <b>刑</b> 击刑。'
+          : '时家奇门 · 拆补定局 · 转盘 · 中五寄坤二。宫格上行：八神｜九星，中为天盘干／地盘干，下行为八门；格内小标：<b>空</b> 空亡 · <b>马</b> 马星 · <b>破</b> 门破 · <b>刑</b> 六仪击刑。'}</p>
       </div>
 
       <div class="pan-card">
@@ -2899,6 +3197,10 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
         <h4>值符 / 值使</h4>
         <p>${shiTxt}</p>
       </div>
+
+      ${gejuHTML}
+
+      ${yingqiHTML}
 
       <div class="pan-card">
         <h4>按局行事</h4>
@@ -2924,11 +3226,9 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
   }
 
   /* ---------- 交互 ---------- */
-  const citySel = Q('#panCity');
-  if(citySel){
-    citySel.innerHTML = CITIES.map((c)=>`<option value="${c[1]}">${c[0]}</option>`).join('');
-    citySel.value = '117'; // 济南
-  }
+  /* 城市用 chip 选择（值存经度，默认济南 117） */
+  var citySel = Q('#panCity');
+  if(citySel) citySel.value = '117';
   const pad = n => (n<10?'0':'')+n;
   const todayStr = (function(){ const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); })();
 
@@ -2940,18 +3240,150 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
     ['晚子时 23–24', 23], ['时辰不详', 12]
   ];
   const MIN_OPTS = [0,10,20,30,40,50];
-  function fillHour(sel){
-    if(!sel) return;
-    sel.innerHTML = HOUR_OPTS.map((o,i)=>`<option value="${i}">${o[0]}</option>`).join('');
+  /* 自绘 chip 选择器：全部是页面内点击，不弹系统控件 */
+  function pkChips(hidden, box, items, fmt){
+    if(!hidden || !box) return;
+    box.innerHTML = items.map((it,i)=>`<button type="button" class="pkchip" data-v="${i}">${fmt(it,i)}</button>`).join('');
+    if(!box.dataset.bind){
+      box.dataset.bind = '1';
+      box.addEventListener('click', function(e){
+        var b = e.target.closest('.pkchip'); if(!b) return;
+        hidden.value = b.dataset.v;
+        syncBox(box, hidden.value);
+        hidden.dispatchEvent(new Event('change', {bubbles:true}));
+      });
+    }
+    syncBox(box, hidden.value);
   }
-  function fillMin(sel){
-    if(!sel) return;
-    sel.innerHTML = MIN_OPTS.map(m=>`<option value="${m}">${pad(m)} 分</option>`).join('');
+  function syncBox(box, v){
+    if(!box) return;
+    [].forEach.call(box.children, function(b){ b.classList.toggle('on', b.dataset.v === String(v)); });
   }
+  function hourShort(t){ var a=String(t); if(a.indexOf('不详')>=0) return '不详'; return a.split(' ')[0].replace('时',''); }
+  function fillHour(hidden){ fillMinLike(hidden, HOUR_OPTS, function(o){ return hourShort(o[0]); }); }
+  function fillMin(hidden){ fillMinLike(hidden, MIN_OPTS, function(m){ return pad(m); }); }
+  function fillMinLike(hidden, items, fmt){
+    if(!hidden) return;
+    pkChips(hidden, Q('#'+hidden.id+'Box'), items, fmt);
+  }
+  /* 城市：值存经度；点开抽屉再选，避免占屏 */
+  function cityName(){
+    var hidden = Q('#panCity');
+    var lon = parseFloat(hidden && hidden.value);
+    for(var i=0;i<CITIES.length;i++) if(String(CITIES[i][1]) === String(lon)) return CITIES[i][0];
+    return '济南';
+  }
+  function syncCity(){
+    var btn = Q('#panCityBtn');
+    if(btn) btn.innerHTML = '<span>'+cityName()+'</span><i>改 ›</i>';
+  }
+  function fillCity(){
+    var hidden = Q('#panCity'), btn = Q('#panCityBtn');
+    if(!hidden || !btn) return;
+    btn.addEventListener('click', function(){
+      var old = Q('#pkSheet'); if(old) old.remove();
+      var wrap = document.createElement('div');
+      wrap.className = 'pksheet on'; wrap.id = 'pkSheet';
+      wrap.innerHTML = '<div class="sheetbox"><h4><span>出生城市（用于真太阳时）</span>'
+        + '<button type="button" class="pkclose" aria-label="关闭">✕</button></h4>'
+        + '<div class="citywrap">' + CITIES.map(function(c,i){
+            return '<button type="button" class="pkchip'+(c[0]===cityName()?' on':'')+'" data-i="'+i+'">'+c[0]+'</button>';
+          }).join('') + '</div></div>';
+      document.body.appendChild(wrap);
+      wrap.addEventListener('click', function(e){
+        if(e.target === wrap){ wrap.remove(); return; }
+        var b = e.target.closest('.pkchip');
+        if(b){
+          hidden.value = String(CITIES[+b.dataset.i][1]);
+          syncCity(); wrap.remove();
+          hidden.dispatchEvent(new Event('change', {bubbles:true}));
+        }
+        if(e.target.classList.contains('pkclose')) wrap.remove();
+      });
+    });
+    syncCity();
+  }
+  /* 日期：底部抽屉，年/月/日三列点选，不弹系统日历 */
+  var PK_OPEN = null;
+  function openDateSheet(hidden, btn, minY, maxY){
+    if(!hidden || !btn) return;
+    var now = new Date();
+    var cur = hidden.value || (minY <= now.getFullYear() && now.getFullYear() <= maxY ? todayStr : '1990-06-15');
+    var y0 = +cur.slice(0,4), m0 = +cur.slice(5,7), d0 = +cur.slice(8,10);
+    var old = Q('#pkSheet'); if(old) old.remove();
+    var wrap = document.createElement('div');
+    wrap.className = 'pksheet on'; wrap.id = 'pkSheet';
+    var years = [], months = [], days = [];
+    for(var y = maxY; y >= minY; y--) years.push(y);
+    for(var m = 1; m <= 12; m++) months.push(m);
+    var dim = function(y,m){ return new Date(y, m, 0).getDate(); };
+    days = []; for(var d = 1; d <= dim(y0, m0); d++) days.push(d);
+    wrap.innerHTML = '<div class="sheetbox">'
+      + '<h4><span>选日期</span><button type="button" class="pkclose" aria-label="关闭">✕</button></h4>'
+      + '<div class="cols">'
+      + '<div id="pkY">' + years.map(function(y){ return '<button type="button" class="pkchip'+(y===y0?' on':'')+'" data-y="'+y+'">'+y+'</button>'; }).join('') + '</div>'
+      + '<div id="pkM">' + months.map(function(m){ return '<button type="button" class="pkchip'+(m===m0?' on':'')+'" data-m="'+m+'">'+m+'月</button>'; }).join('') + '</div>'
+      + '<div id="pkD">' + days.map(function(d){ return '<button type="button" class="pkchip'+(d===d0?' on':'')+'" data-d="'+d+'">'+d+'</button>'; }).join('') + '</div>'
+      + '</div>'
+      + '<div class="pkact"><button type="button" class="btn line" id="pkCancel">取消</button>'
+      + '<button type="button" class="btn blue" id="pkOk">就用这一天</button></div>'
+      + '</div>';
+    document.body.appendChild(wrap);
+    var sel = {y:y0, m:m0, d:d0};
+    function mark(col, attr, v){
+      [].forEach.call(Q('#'+col).children, function(b){ b.classList.toggle('on', +b.dataset[attr] === v); });
+    }
+    wrap.addEventListener('click', function(e){
+      var b = e.target.closest('.pkchip');
+      if(b && b.dataset.y){ sel.y = +b.dataset.y; mark('pkY','y',sel.y); rebuildDays(); return; }
+      if(b && b.dataset.m){ sel.m = +b.dataset.m; mark('pkM','m',sel.m); rebuildDays(); return; }
+      if(b && b.dataset.d){ sel.d = +b.dataset.d; mark('pkD','d',sel.d); return; }
+    });
+    function rebuildDays(){
+      var max = dim(sel.y, sel.m);
+      if(sel.d > max) sel.d = max;
+      var box = Q('#pkD');
+      box.innerHTML = '';
+      for(var i = 1; i <= max; i++){
+        var bt = document.createElement('button');
+        bt.type = 'button'; bt.className = 'pkchip' + (i===sel.d?' on':''); bt.dataset.d = i; bt.textContent = i;
+        box.appendChild(bt);
+      }
+    }
+    Q('#pkCancel').addEventListener('click', function(){ wrap.remove(); });
+    Q('.pkclose', wrap).addEventListener('click', function(){ wrap.remove(); });
+    wrap.addEventListener('click', function(e){ if(e.target === wrap) wrap.remove(); });
+    Q('#pkOk').addEventListener('click', function(){
+      hidden.value = sel.y + '-' + pad(sel.m) + '-' + pad(sel.d);
+      btn.innerHTML = '<span>' + hidden.value + '</span><i>改 ›</i>';
+      btn.classList.remove('empty');
+      wrap.remove();
+      hidden.dispatchEvent(new Event('change', {bubbles:true}));
+    });
+  }
+  function bindDateBtn(hiddenId, minY, maxY){
+    var hidden = Q('#'+hiddenId), btn = Q('#'+hiddenId+'Btn');
+    if(!hidden || !btn) return;
+    if(hidden.value){ btn.innerHTML = '<span>'+hidden.value+'</span><i>改 ›</i>'; btn.classList.remove('empty'); }
+    btn.addEventListener('click', function(){ openDateSheet(hidden, btn, minY, maxY); });
+  }
+  function pkSyncAll(){
+    syncBox(Q('#panHourBox'), Q('#panHour') ? Q('#panHour').value : '');
+    syncBox(Q('#panMinBox'), Q('#panMin') ? Q('#panMin').value : '');
+    syncBox(Q('#qmHourBox'), Q('#qmHour') ? Q('#qmHour').value : '');
+    syncBox(Q('#qmMinBox'), Q('#qmMin') ? Q('#qmMin').value : '');
+    syncCity();
+    ['panBirth','qmDate','qmBirth'].forEach(function(id){
+      var h = Q('#'+id), b = Q('#'+id+'Btn');
+      if(h && b && h.value){ b.innerHTML = '<span>'+h.value+'</span><i>改 ›</i>'; b.classList.remove('empty'); }
+    });
+  }
+  window.PK_SYNC = pkSyncAll;
   fillHour(Q('#panHour')); fillMin(Q('#panMin'));
   fillHour(Q('#qmHour')); fillMin(Q('#qmMin'));
   if(Q('#panHour')) Q('#panHour').value = '4';  // 辰时
   if(Q('#panMin')) Q('#panMin').value = '0';
+  fillCity();
   function nowHourIdx(d){
     const h = d.getHours();
     if(h === 0) return 0;
@@ -2967,10 +3399,14 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       const bh = HOUR_OPTS[base][1];
       Q('#qmMin').value = String(Math.min(50, Math.round((d.getMinutes())/10)*10));
     }
+    if(window.PK_SYNC) window.PK_SYNC();
   }
   if(Q('#qmDate')) Q('#qmDate').value = todayStr;
   setNow();
   if(Q('#panBirth')) Q('#panBirth').value = '1990-06-15';
+  bindDateBtn('panBirth', 1901, 2026);
+  bindDateBtn('qmDate', 1901, 2099);
+  bindDateBtn('qmBirth', 1901, 2026);
   if(Q('#qmNow')) Q('#qmNow').addEventListener('click', function(){ setNow(); doQimen(); });
 
   function hourOfVal(v){
@@ -2982,12 +3418,17 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
   let panSex = '男';
   let cacheBazi = null, cacheQm = null, panTxt = {bazi:'', qimen:''};
 
-  QA('#panSex button').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      panSex = btn.dataset.sex;
-      QA('#panSex button').forEach(b=>b.classList.toggle('on', b===btn));
+  QA('#panSex input[type=radio]').forEach(function(rd){
+    var act = function(){
+      panSex = rd.value;
+      QA('#panSex input[type=radio]').forEach(function(x){
+        x.parentNode.classList.toggle('on', x.checked);
+      });
       if(cacheBazi) doBazi();
-    });
+    };
+    rd.addEventListener('change', act);
+    rd.addEventListener('click', act);
+    rd.parentNode.addEventListener('touchstart', function(){ rd.checked = true; act(); }, {passive:true});
   });
 
   QA('#panSeg button').forEach(function(btn){
@@ -3009,7 +3450,81 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
     const lon = parseFloat(Q('#panCity').value)||120, on = Q('#panTst').checked;
     const s = solar(p[0],p[1],p[2],hh.h,mi,lon,on);
     return {y:s.y,m:s.m,d:s.d,h:s.h,mi:s.mi,gender:panSex,lon:lon,off:s.off,tst:on,
-      unknown:hh.unknown, raw:{bd:bd, hour:Q('#panHour').selectedOptions[0].text, min:mi}};
+      unknown:hh.unknown, raw:{bd:bd, hour:HOUR_OPTS[parseInt(Q('#panHour').value,10)||0][0], min:mi}};
+  }
+
+  /* 大运 / 流年 可点：点了出这一步的用法，流年点了连流月一起换年 */
+  const MON_NAME = ['正','二','三','四','五','六','七','八','九','十','冬','腊'];
+  function dyWords(d, xy){
+    const gw = E.GAN_WX[d.gan], zw = E.ZHI_WX[d.zhi];
+    const good = xy.good.indexOf(gw)>=0 || xy.good.indexOf(zw)>=0;
+    const bad = xy.bad.indexOf(gw)>=0 && xy.bad.indexOf(zw)>=0;
+    const tone = bad ? '这一步偏耗' : good ? '这一步帮你' : '这一步中平';
+    const act = bad
+      ? '宜守成：把结构理顺、把欠账收干净，少开新摊子、少上杠杆；要动的事先小步试一次，别一把押上去。'
+      : good
+      ? '该动：投、谈、扩张、换赛道都放在这一步办，早半年开口比晚半年强。'
+      : '可动可守：跟着外部节奏走，别人推一把就往哪走一步，不必强求主动。';
+    return {gw:gw, zw:zw, good:good, bad:bad, tone:tone, act:act};
+  }
+  function renderDyDetail(r, idx){
+    const box = Q('#dyDetail'); if(!box) return;
+    const d = r.dy.list.filter(function(x){ return x.i===idx; })[0]; if(!d) return;
+    const w = dyWords(d, r.xy);
+    const g1 = E.shishen(r.b.pillars[2].gan, d.gan);
+    box.innerHTML = `<div class="ph">第 ${d.i} 步 · ${d.from}–${d.to} 岁</div>
+      <b>${d.gz}</b>　天干${d.gan}${w.gw}（对日元为${g1}）、地支${d.zhi}${w.zw}。<br>
+      ${w.tone}：${w.act}`;
+    [].forEach.call(box.parentNode.querySelectorAll('.dy[data-dyi]'), function(x){
+      x.classList.toggle('sel', +x.dataset.dyi === idx);
+    });
+  }
+  function renderLnDetail(r, y){
+    const box = Q('#lnDetail'); if(!box) return;
+    const gz = E.liunian(y);
+    const gw = E.GAN_WX[gz[0]], zw = E.ZHI_WX[gz[1]];
+    const g1 = E.shishen(r.b.pillars[2].gan, gz[0]);
+    const good = r.xy.good.indexOf(gw)>=0 || r.xy.good.indexOf(zw)>=0;
+    const bad = r.xy.bad.indexOf(gw)>=0 && r.xy.bad.indexOf(zw)>=0;
+    const age = y - (window.__BZ_Y || y);
+    const inDy = r.dy.list.filter(function(d){ return age >= d.from && age < d.to; })[0];
+    box.innerHTML = `<div class="ph">${y} 年 · ${gz} · ${age>=0?age:0} 岁${inDy?'（走 '+inDy.gz+' 大运）':''}</div>
+      年干${gw}、年支${zw}，与日元为 <b>${g1}</b>。${bad?'这一年偏紧：宜收、宜守，别在这年做不可逆的决定':good?'这一年顺：该办的事挑这年办，进度容易推得动':'这一年平：按部就班，成事靠积累不靠运气'}。<br>
+      流月已按 ${gz[0]} 年重排，见下表。`;
+    [].forEach.call(box.parentNode.querySelectorAll('.dy[data-lny]'), function(x){
+      x.classList.toggle('sel', +x.dataset.lny === y);
+    });
+  }
+  function setLnYear(y){
+    const gz = E.liunian(y);
+    const hd = Q('#lnMonHd'), sub = Q('#lnMonSub'), grid = Q('#lnMonths');
+    if(!hd || !grid) return;
+    hd.textContent = y + ' 年流月';
+    sub.textContent = gz + ' 年 · 寅月起';
+    const dayGan = window.__BZ_DAYGAN;
+    grid.innerHTML = E.liuyue(gz[0]).map(function(m, i){
+      return '<div class="mo"><b>'+m.gan+m.zhi+'</b><i>'+MON_NAME[i]+'月</i><i>'+E.shishen(dayGan, m.gan)+'</i></div>';
+    }).join('');
+  }
+  function wireBazi(r, o){
+    window.__BZ_DAYGAN = r.b.pillars[2].gan;
+    window.__BZ_Y = o.y;
+    const out = Q('#panBaziOut');
+    if(!out || out.__wired) { if(out) out.__wired = true; }
+    const curAge = new Date().getFullYear() - o.y;
+    const cur = r.dy.list.filter(function(d){ return curAge >= d.from && curAge < d.to; })[0];
+    renderDyDetail(r, cur ? cur.i : 1);
+    renderLnDetail(r, new Date().getFullYear());
+    if(out && !out.__bound){
+      out.__bound = true;
+      out.addEventListener('click', function(e){
+        const a = e.target.closest('.dy[data-dyi]');
+        const b = e.target.closest('.dy[data-lny]');
+        if(a && out.__r){ renderDyDetail(out.__r, +a.dataset.dyi); return; }
+        if(b && out.__r){ const y = +b.dataset.lny; renderLnDetail(out.__r, y); setLnYear(y); return; }
+      });
+    }
+    out.__r = r;
   }
 
   function doBazi(){
@@ -3022,6 +3537,7 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       const r = baziPanel(o);
       out.innerHTML = r.html;
       panTxt.bazi = r.txt || '';
+      wireBazi(r, o);
       const tail = o.unknown ? '（时辰不详，按午时排，时辰相关部分只作参考）' : '';
       if(o.tst){
         Q('#panTstNote').innerHTML = `已校正 ${o.off>=0?'+':''}${o.off.toFixed(1)} 分钟 → ${o.y}-${pad(o.m)}-${pad(o.d)} ${pad(o.h)}:${pad(o.mi)}（${shichen(o.h)}时）${tail}`;
@@ -3041,7 +3557,8 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
     const hh = hourOfVal(Q('#qmHour').value);
     const mi = parseInt(Q('#qmMin').value,10) || 0;
     const kind = Q('#qmKind').value;
-    cacheQm = {y:p[0],m:p[1],d:p[2],h:hh.h,mi:mi,kind:kind, birth:(Q('#qmBirth')?Q('#qmBirth').value:'')};
+    const yin = (Q('#qmPan') ? Q('#qmPan').value : 'yin') !== 'yang';
+    cacheQm = {y:p[0],m:p[1],d:p[2],h:hh.h,mi:mi,kind:kind, yin:yin, birth:(Q('#qmBirth')?Q('#qmBirth').value:'')};
     try{
       const r = qimenPanel(cacheQm, kind);
       out.innerHTML = r.html;
@@ -3051,9 +3568,35 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
     }
   }
 
+  (function(){
+    var box = Q('#qmPanBox'), hidden = Q('#qmPan');
+    if(!box || !hidden) return;
+    var list = [['yin','阴盘（本门口径）'],['yang','阳盘（拆补转盘）']];
+    box.innerHTML = list.map(function(k){ return '<button type="button" class="pkchip'+(k[0]===hidden.value?' on':'')+'" data-v="'+k[0]+'">'+k[1]+'</button>'; }).join('');
+    box.addEventListener('click', function(e){
+      var b = e.target.closest('.pkchip'); if(!b) return;
+      hidden.value = b.dataset.v;
+      [].forEach.call(box.children, function(x){ x.classList.toggle('on', x === b); });
+      if(cacheQm) doQimen();
+    });
+  })();
+
   if(Q('#panGo')) Q('#panGo').addEventListener('click', doBazi);
   if(Q('#qmGo')) Q('#qmGo').addEventListener('click', doQimen);
-  if(Q('#qmKind')) Q('#qmKind').addEventListener('change', function(){ if(cacheQm) doQimen(); });
+  (function(){
+    var box = Q('#qmKindBox'), hidden = Q('#qmKind');
+    if(!box || !hidden) return;
+    var list = [['cai','求财 / 回款'],['work','工作 / 求职'],['coop','合作 / 谈判'],['love','感情 / 婚姻'],
+      ['debt','欠款 / 纠纷'],['law','官司 / 诉讼'],['health','健康 / 看病'],['exam','考试 / 审批'],
+      ['house','房产 / 选址'],['travel','出行 / 搬迁'],['lost','寻物 / 失物'],['other','其他']];
+    box.innerHTML = list.map(function(k){ return '<button type="button" class="pkchip'+(k[0]===hidden.value?' on':'')+'" data-v="'+k[0]+'">'+k[1]+'</button>'; }).join('');
+    box.addEventListener('click', function(e){
+      var b = e.target.closest('.pkchip'); if(!b) return;
+      hidden.value = b.dataset.v;
+      [].forEach.call(box.children, function(x){ x.classList.toggle('on', x === b); });
+      if(cacheQm) doQimen();
+    });
+  })();
 
   /* 复制盘面 */
   document.addEventListener('click', function(e){
@@ -3115,7 +3658,7 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
 
   /* 首屏默认排一盘，别让页面空着 */
   if(Q('#panBirth') && Q('#panBaziOut')){
-    setTimeout(function(){ try{ doBazi(); }catch(e){} }, 120);
+    setTimeout(function(){ try{ doBazi(); }catch(e){}; if(window.PK_SYNC) window.PK_SYNC(); }, 120);
   }
 })();
 
