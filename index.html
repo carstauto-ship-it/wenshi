@@ -611,10 +611,10 @@ ul,ol{list-style:none}
 .pksheet .cols .pkchip{flex:0 0 auto;min-width:46px;text-align:center;padding:6px 4px}
 .pksheet .pkact{display:flex;gap:8px;margin-top:12px}
 .pksheet .pkact .btn{flex:1}
-.sz4{display:flex;gap:8px;margin:2px 0 10px}
-.sz4 span{flex:1;background:#F2F6FE;border:1px solid #DCE6F8;border-radius:10px;padding:7px 4px;text-align:center}
-.sz4 span i{display:block;font-size:10.5px;color:var(--ink3);font-style:normal;margin-bottom:2px}
-.sz4 span b{font-size:15px;color:var(--brand);letter-spacing:.06em}
+.sz4{display:flex;flex-direction:column;gap:5px;margin:2px 0 10px}
+.sz4 span{display:flex;align-items:center;justify-content:space-between;background:#F2F6FE;border:1px solid #DCE6F8;border-radius:8px;padding:4px 11px}
+.sz4 span i{font-size:11px;color:var(--ink3);font-style:normal}
+.sz4 span b{font-size:15px;color:var(--brand);letter-spacing:.1em}
 .sz4 span.szx{background:#EAF1FF}
 .zy{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:2px 0 0}
 .zy table{border-collapse:collapse;width:100%;min-width:330px;table-layout:fixed}
@@ -623,6 +623,8 @@ ul,ol{list-style:none}
 .zy .l1{font-weight:600;color:#1B54C4}
 .zy .l2 b{color:#C2410C;font-weight:600}
 .zy .l3 b{color:#0F6B4F;font-weight:600}
+.zy .gs{font-size:14px;letter-spacing:0}
+.zy .lj{font-size:10px;color:#8A6D3B;margin-top:1px}
 .zy .yg{position:absolute;right:2px;top:1px;font-size:9.5px;color:#8A6D3B;background:#FBF7EE;border:1px solid #E3D5B8;border-radius:3px;padding:0 2px;line-height:1.35}
 .zy .csi{font-style:normal;font-size:10px;margin-left:2px}
 .zy .csl{font-style:normal;color:#C9CFDA;font-size:9px}
@@ -2859,6 +2861,7 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
     if(q.horse && ZHI2GONG[q.horse] === g) out.push('<span class="tagz t-ma">马</span>');
     return out.join('');
   }
+  const GOD_SHORT = {'值符':'符','腾蛇':'蛇','螣蛇':'蛇','太阴':'阴','六合':'六','白虎':'白','玄武':'玄','九地':'地','九天':'天'};
   const GONG_ZHI_ARR = {1:['子'],2:['未','申'],3:['卯'],4:['辰','巳'],6:['戌','亥'],7:['酉'],8:['丑','寅'],9:['午']};
   function csClsOf(n){
     if(['长生','沐浴','冠带','临官','帝旺'].indexOf(n)>=0) return 'cs1';
@@ -2877,9 +2880,10 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
     const cells = order.map(function(g){
       const gk = '<span class="gk">' + GONG_NAME[g].slice(-2) + '宫</span>';
       if(g === 5){
-        return '<td class="mid">' + gk + '<div class="l1">中五</div><div class="l2"><b>' + (q.diPan[5]||'—') + '</b>　寄坤二</div></td>';
+        return '<td class="mid"></td>';
       }
-      const god = (q.gods && q.gods[g]) || '';
+      const godFull = (q.gods && q.gods[g]) || '';
+      const god = GOD_SHORT[godFull] || godFull;
       const star = (q.tianStar && q.tianStar[g]) || '';
       const door = (q.doors && q.doors[g]) || '';
       const tg = (q.tianGan && q.tianGan[g]) || '';
@@ -2887,9 +2891,10 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       const yg = (q.yinGan && q.yinGan[g]) || '';
       const ygTag = yg ? '<span class="yg">引' + yg + '</span>' : '';
       return '<td>' + ygTag + gk +
-        '<div class="l1">' + god + ziyunTags(q, g) + '</div>' +
+        '<div class="l1"><b class="gs" title="' + godFull + '">' + god + '</b>' + ziyunTags(q, g) + '</div>' +
         '<div class="l2"><b>' + tg + '</b><i class="csi">' + csOf(tg, g) + '</i>　' + star + '</div>' +
-        '<div class="l3"><b>' + dg + '</b><i class="csi">' + csOf(dg, g) + '</i>　' + door + '</div></td>';
+        '<div class="l3"><b>' + dg + '</b><i class="csi">' + csOf(dg, g) + '</i>　' + door + '</div>'
+        + (g === 2 && q.diPan[5] ? '<div class="lj">寄<b>' + q.diPan[5] + '</b>·中五</div>' : '') + '</td>';
     });
     const head = (q.yin
       ? '<b>' + q.juText + '</b>（' + q.lunar + '）　值符 天' + String(q.fuStar||'').replace('天','') + '星落' + q.fuLand + '宫　值使 ' + String(q.fuDoor||'').replace('门','') + '门落' + q.shiLand + '宫'
