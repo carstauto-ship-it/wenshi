@@ -404,6 +404,14 @@ ul,ol{list-style:none}
 .lnh u{text-decoration:none;margin-left:auto;font-size:11px;color:var(--muted);background:var(--bg);border-radius:6px;padding:1px 7px}
 .lnr{margin-top:6px;display:flex;flex-direction:column;gap:3px}
 .lnr span{font-size:11.5px;line-height:1.6;color:var(--ink2)}
+.lnr span b{font-weight:400;display:block}
+.lnr span em{display:block;font-style:normal;font-size:11px;color:var(--muted);margin-top:1px;line-height:1.55}
+.lnr span em.fit{color:#12796B}
+.lnr span em.hit{color:#C2412D}
+.lntone{font-size:11px;line-height:1.6;color:var(--muted);margin-top:6px;padding-top:5px;border-top:1px dashed var(--line)}
+.lntone.fit{color:#12796B}
+.lntone.hit{color:#C2412D}
+.kn{font-size:11px;line-height:1.6;color:var(--muted);background:#F4F7FC;border-radius:8px;padding:8px 10px;margin:0 0 10px}
 .lnr .r-合会{color:#1E6FD9}
 .lnr .r-冲,.lnr .r-刑{color:#C2412D}
 .lnr .r-合{color:#12796B}
@@ -2643,67 +2651,183 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
   const pair = (a,b,list)=>list.some(p=>(p[0]===a&&p[1]===b)||(p[1]===a&&p[0]===b));
   const WX_SHENG = {木:'火',火:'土',土:'金',金:'水',水:'木'};
   const WX_KE = {木:'土',土:'水',水:'火',火:'金',金:'木'};
+  /* ===== 本门知识库（笔记口径）：十神六亲·应事·身体，宫位分限，合化与刑冲害破 ===== */
+  const GAN_WX2 = E.GAN_WX, ZHI_WX2 = E.ZHI_WX, WX_KE2 = WX_KE, SHENG2 = {'木':'火','火':'土','土':'金','金':'水','水':'木'};
+  const LIUHE_HUA = {'子丑':'土','寅亥':'木','卯戌':'火','辰酉':'金','巳申':'水','午未':'火'};
+  const GAN_HUA = {'甲己':'土','乙庚':'金','丙辛':'水','丁壬':'木','戊癸':'火'};
+  function huaOf(tab, a, b){ return tab[a+b] || tab[b+a] || ''; }
+
+  /* 十神＝一类人和一类事：六亲、得力面、不利面、身体 */
+  const SS_KB = {
+    '比劫':{ q:['兄弟姐妹、同辈朋友','兄弟姐妹、同辈朋友'],
+      fit:'朋友助力、敢担事、合伙撑得住场面',
+      ax:'钱容易分出去、借出难收、合伙摊薄', work:'靠人成事，也容易被人拖，团队要立规矩',
+      love:'男命易与妻争、易有第三人', body:'肩背、四肢、手足，易扭伤用力过度' },
+    '食伤':{ q:['晚辈、学生、作品','子女、晚辈'],
+      fit:'技艺生财、表达出彩、作品落地',
+      ax:'花得比进得快、投资冲动', work:'创作、讲课、技术岗出成绩，坐不住长线',
+      love:'女命易挑剔、男命浪漫多情', body:'口齿咽喉、肠胃，易失眠' },
+    '财'  :{ q:['父亲、妻子','父亲、家里的钱'],
+      fit:'进财、合同成、男命婚姻得力',
+      ax:'破财、账期拖、人情钱', work:'经营销售得利，为钱劳身',
+      love:'男命异性缘与妻事，女命看家用', body:'脾胃、饮食、血糖' },
+    '官杀':{ q:['上级、子女','上级、丈夫'],
+      fit:'职位上升、名分定、扛得住压力',
+      ax:'受压、官非、劳损、被人拿捏', work:'升迁与规章并行，忌越界',
+      love:'女命夫星动，男命看子女', body:'肝胆、筋骨、外伤、血压' },
+    '印'  :{ q:['母亲、长辈、师长','母亲、长辈、师长'],
+      fit:'长辈贵人、文书学位、房产落地',
+      ax:'拖沓、依赖、文书反复、房屋之事', work:'文凭、资质、后台起效，慢但稳',
+      love:'长辈介入、婚事由家里推着走', body:'头面皮肤、睡眠、慢性' }
+  };
+  function ssCat(dayGan, wx){
+    const me = GAN_WX2[dayGan];
+    if(wx === me) return '比劫';
+    if(SHENG2[me] === wx) return '食伤';
+    if(WX_KE2[me] === wx) return '财';
+    if(WX_KE2[wx] === me) return '官杀';
+    return '印';
+  }
+  function wxTalk(wx, ctx, verb){
+    const cat = ssCat(ctx.dayGan, wx), k = SS_KB[cat];
+    const ok = ctx.good.indexOf(wx)>=0 ? 1 : (ctx.bad.indexOf(wx)>=0 ? -1 : 0);
+    const tone = ok>0 ? '喜神·用神，帮身得力' : ok<0 ? '忌神·耗身，越旺越累' : '闲神，不喜不忌';
+    const isF = ctx.gender === '女';
+    return {ok:ok, cat:cat,
+      head:(verb||'化') + wx + '＝' + cat + '（' + tone + '）',
+      body: ok>0 ? '得力在：' + k.fit + '；六亲看' + (isF ? k.q[1] : k.q[0])
+           : ok<0 ? '不利在：' + k.ax + '；' + k.work + '；身体看' + k.body + '；六亲累及' + (isF ? k.q[1] : k.q[0])
+           : '中性：' + k.work + '；六亲看' + (isF ? k.q[1] : k.q[0])};
+  }
+
   /* 某一年（流年干支）与本命四柱＋大运的刑冲破害、三合三会、透干（只列与流年有关的） */
-  function yearRel(P, step, gz){
+  function yearRel(P, step, gz, ctx){
     const src = [
-      {z:P[0].zhi, s:'年支'}, {z:P[1].zhi, s:'月支'}, {z:P[2].zhi, s:'日支'}, {z:P[3].zhi, s:'时支'},
-      {z:step.zhi, s:'大运'}, {z:gz[1], s:'流年'}
+      {z:P[0].zhi, s:'年支', h:'0–16岁·祖上父母长辈', q:'祖上、父母长辈'},
+      {z:P[1].zhi, s:'月支', h:'17–32岁·父母兄弟与事业根基', q:'父母兄弟、上司同事'},
+      {z:P[2].zhi, s:'日支', h:'33–48岁·配偶与自身', q:'配偶、自己'},
+      {z:P[3].zhi, s:'时支', h:'49岁后·子女晚辈', q:'子女、晚辈下属'},
+      {z:step.zhi, s:'大运', h:'这十年大势', q:'这十年的人事'},
+      {z:gz[1], s:'流年', h:'今年之事', q:'今年遇的人事'}
     ];
     const out = [];
     const withNian = function(arr){ return arr.some(function(x){ return x.s==='流年'; }); };
     const lab = function(hit){
       const m = {};
-      hit.forEach(function(x){
-        if(!m[x.z] || x.s==='流年' || (x.s==='大运' && m[x.z] !== '流年')) m[x.z] = x.s;
-      });
+      hit.forEach(function(x){ if(!m[x.z] || x.s==='流年' || (x.s==='大运' && m[x.z] !== '流年')) m[x.z] = x.s; });
       return Object.keys(m).map(function(z){ return z + '(' + m[z] + ')'; }).join('＋');
     };
+    const houseTxt = function(hit){
+      const m = {};
+      hit.forEach(function(x){ if(!m[x.s]) m[x.s] = x.h; });
+      return '落在 ' + Object.keys(m).map(function(k){ return k + '（' + m[k] + '）'; }).join('、');
+    };
     const uniq = function(hit){ const a=[]; hit.forEach(function(x){ if(a.indexOf(x.z)<0) a.push(x.z); }); return a; };
-    /* 三合／三会（须见流年才列，免得每年重复） */
-    [['三合', SANHE_G], ['三会', SANHUI_G]].forEach(function(set){
+
+    /* 三合／三会（须见流年才列） */
+    [['三合', SANHE_G, '半合'], ['三会', SANHUI_G, '半会']].forEach(function(set){
       set[1].forEach(function(g){
         const hit = src.filter(function(x){ return g.z.indexOf(x.z)>=0; });
         if(!withNian(hit)) return;
         const zs = uniq(hit);
-        const half = set[0]==='三合' ? '半合' : '半会';
-        if(zs.length === 3) out.push({k:'合会', w:4, t: zs.join('') + set[0] + '成' + g.w + '局（' + lab(hit) + '）'});
-        else if(zs.length === 2) out.push({k:'合会', w:1, t: zs.join('') + half + g.w + '（' + lab(hit) + '）'});
+        if(zs.length < 2) return;
+        const wn = wxTalk(g.w, ctx);
+        const head = zs.length === 3 ? zs.join('') + set[0] + '成' + g.w + '局' : zs.join('') + set[2] + g.w;
+        out.push({k:'合会', w: zs.length === 3 ? 4 : 1,
+          t: head + '（' + lab(hit) + '）', note: wn.head + '；' + wn.body + '；' + houseTxt(hit), ok: wn.ok});
       });
     });
     /* 三刑 / 自刑 */
     XING3_G.forEach(function(g){
       const hit = src.filter(function(x){ return g.z.indexOf(x.z)>=0; });
-      if(withNian(hit) && uniq(hit).length === 3) out.push({k:'刑', w:3, t: g.n + '（' + lab(hit) + '）'});
+      if(withNian(hit) && uniq(hit).length === 3)
+        out.push({k:'刑', w:3, t: g.n + '（' + lab(hit) + '）',
+          note:'三刑成局＝伤与争一起到：刑伤、官非口舌、手术病痛、亲人间不平之气；' + houseTxt(hit), ok:null});
     });
     const zx = {};
     src.forEach(function(x){ if(ZIXING.indexOf(x.z)>=0) zx[x.z] = (zx[x.z]||0) + 1; });
-    Object.keys(zx).forEach(function(z){ if(zx[z] >= 2) out.push({k:'刑', w:2, t: z + z + '自刑'}); });
+    Object.keys(zx).forEach(function(z){
+      if(zx[z] >= 2){
+        const h = src.filter(function(x){ return x.z===z; }).map(function(x){ return x.s; });
+        out.push({k:'刑', w:2, t: z + z + '自刑',
+          note:'自刑＝自己跟自己较劲：内耗、失眠、情绪反复，事情卡在自己这一头（' + h.join('、') + '）', ok:null});
+      }
+    });
     /* 两两：冲／合／刑／害／破（只算沾流年的） */
     for(let i=0;i<src.length;i++){
       for(let j=i+1;j<src.length;j++){
         const a = src[i], b = src[j];
         if(a.s !== '流年' && b.s !== '流年') continue;
         const tag = a.z + '(' + a.s + ')／' + b.z + '(' + b.s + ')';
-        if(pair(a.z, b.z, CHONG)) out.push({k:'冲', w:2, t: tag + ' 相冲'});
-        else if(pair(a.z, b.z, HE6)) out.push({k:'合', w:2, t: tag + ' 六合'});
-        else if(pair(a.z, b.z, XING_P)) out.push({k:'刑', w:1, t: tag + ' 相刑'});
-        else if(pair(a.z, b.z, HAI_P)) out.push({k:'害', w:1, t: tag + ' 相害'});
-        else if(pair(a.z, b.z, PO_P)) out.push({k:'破', w:1, t: tag + ' 相破'});
+        const wa = ZHI_WX2[a.z], wb = ZHI_WX2[b.z];
+        const clash = wa===wb ? wa + wa + '同气，动则耗'
+          : (WX_KE2[wa]===wb ? wa + '克' + wb + '，' + wb + '受伤'
+          : (WX_KE2[wb]===wa ? wb + '克' + wa + '，' + wa + '受伤' : wa + '与' + wb + '相激'));
+        const hurt = WX_KE2[wa]===wb ? wb : (WX_KE2[wb]===wa ? wa : '');
+        const hurtOk = hurt ? (ctx.good.indexOf(hurt)>=0 ? -1 : (ctx.bad.indexOf(hurt)>=0 ? 1 : 0)) : 0;
+        const hurtTxt = hurt
+          ? (hurtOk<0 ? '；伤的正是喜神' + hurt + '，这一路的事容易掉链子'
+            : hurtOk>0 ? '；伤的是忌神' + hurt + '，这一路被冲开通了，反而松口气'
+            : '')
+          : '';
+        if(pair(a.z, b.z, CHONG)){
+          out.push({k:'冲', w:2, t: tag + ' 相冲',
+            note: '冲＝动与散：' + clash + '；应走动迁动、聚散、突发' + hurtTxt + '；' + houseTxt([a,b]),
+            ok: hurtOk===0 ? null : (hurtOk>0 ? 1 : -1)});
+        } else if(pair(a.z, b.z, HE6)){
+          const hua = huaOf(LIUHE_HUA, a.z, b.z);
+          const wn = hua ? wxTalk(hua, ctx) : null;
+          out.push({k:'合', w:2, t: tag + ' 六合' + (hua ? '化' + hua : ''),
+            note: (wn ? wn.head + '；' + wn.body : '六合不化＝牵绊：有人撮合、事情黏住，未必成事') + '；' + houseTxt([a,b]),
+            ok: wn ? wn.ok : null});
+        } else if(pair(a.z, b.z, XING_P)){
+          out.push({k:'刑', w:1, t: tag + ' 相刑',
+            note: '刑＝伤与争：刑伤、官非口舌、病痛、亲人之间不平；' + houseTxt([a,b]), ok:null});
+        } else if(pair(a.z, b.z, HAI_P)){
+          out.push({k:'害', w:1, t: tag + ' 相害',
+            note: '害（穿）＝暗损：背后扯、内耗、慢性病、六亲面和心不合；' + houseTxt([a,b]), ok:null});
+        } else if(pair(a.z, b.z, PO_P)){
+          out.push({k:'破', w:1, t: tag + ' 相破',
+            note: '破＝断与复：计划被打断、旧事翻出来重办、破损返工；' + houseTxt([a,b]), ok:null});
+        }
       }
     }
-    /* 天干：透干重现／天干五合（只算沾流年的） */
+    /* 天干：五合（看化气）／同干重现（看该十神加倍） */
     const gsrc = [
-      {g:P[0].gan, s:'年干'}, {g:P[1].gan, s:'月干'}, {g:P[2].gan, s:'日干'}, {g:P[3].gan, s:'时干'},
-      {g:step.gan, s:'大运'}, {g:gz[0], s:'流年'}
+      {g:P[0].gan, s:'年干', h:'祖上父母', q:'祖上、长辈'},
+      {g:P[1].gan, s:'月干', h:'父母兄弟与事业', q:'父母兄弟、上司'},
+      {g:P[2].gan, s:'日干', h:'自身', q:'自己'},
+      {g:P[3].gan, s:'时干', h:'子女晚辈', q:'子女、晚辈'},
+      {g:step.gan, s:'大运', h:'这十年大势', q:'这十年的人事'},
+      {g:gz[0], s:'流年', h:'今年之事', q:'今年遇的人事'}
     ];
     for(let i=0;i<gsrc.length;i++){
       for(let j=i+1;j<gsrc.length;j++){
         const a = gsrc[i], b = gsrc[j];
         if(a.s !== '流年' && b.s !== '流年') continue;
-        if(pair(a.g, b.g, GANHE_P)) out.push({k:'透干', w:2, t: a.g + '(' + a.s + ')合' + b.g + '(' + b.s + ')'});
-        else if(a.g === b.g) out.push({k:'透干', w:1, t: a.g + '(' + a.s + ')与' + b.g + '(' + b.s + ')同干重现'});
+        if(pair(a.g, b.g, GANHE_P)){
+          const hua = huaOf(GAN_HUA, a.g, b.g);
+          const wn = hua ? wxTalk(hua, ctx) : null;
+          out.push({k:'透干', w:2, t: a.g + '(' + a.s + ')合' + b.g + '(' + b.s + ')' + (hua ? '化' + hua : ''),
+            note: (wn ? wn.head + '；' + wn.body + '（合化须月令有根，根不足则只合不化）' : '天干相合＝牵绊，主事情被绊住') + '；' + houseTxt([a,b]),
+            ok: wn ? wn.ok : null});
+        } else if(a.g === b.g){
+          const wn = wxTalk(GAN_WX2[a.g], ctx, '同气');
+          out.push({k:'透干', w:1, t: a.g + '(' + a.s + ')与' + b.g + '(' + b.s + ')同干重现',
+            note: '同干重现＝这一路力量加倍：' + wn.head + '；' + wn.body + '；' + houseTxt([a,b]),
+            ok: wn.ok});
+        }
       }
     }
+    /* 同一年里同一化气只说一遍，避免整卡重复 */
+    const hseen = {};
+    out.forEach(function(x){
+      const m = /^(?:化|同气)([\u6728\u706b\u571f\u91d1\u6c34])\uff1d([^\uff08]+)\uff08([^\uff09]+)\uff09/.exec(x.note);
+      if(!m) return;
+      const tail = x.note.indexOf('\u843d\u5728') >= 0 ? x.note.slice(x.note.indexOf('\u843d\u5728')) : '';
+      if(hseen[m[1]]) x.note = '\u5316' + m[1] + '\uff1d' + m[2] + '\uff08' + m[3].split('\u00b7')[0] + '\uff0c\u540c\u4e0a\u6761\uff0c\u529b\u91cf\u53e0\u52a0\uff09' + (tail ? '\uff1b' + tail : '');
+      else hseen[m[1]] = 1;
+    });
     const seen = {}, list = [];
     out.sort(function(a,b){ return b.w - a.w; }).forEach(function(x){ if(!seen[x.t]){ seen[x.t] = 1; list.push(x); } });
     return list;
@@ -2779,12 +2903,18 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       const g1 = E.shishen(dayGan, gz[0]);
       const good = xy.good.indexOf(E.GAN_WX[gz[0]])>=0 || xy.good.indexOf(E.ZHI_WX[gz[1]])>=0;
       const bad = xy.bad.indexOf(E.GAN_WX[gz[0]])>=0 && xy.bad.indexOf(E.ZHI_WX[gz[1]])>=0;
-      const rel = yearRel(P, step, gz).slice(0, 6);
+      const relAll = yearRel(P, step, gz, {dayGan:dayGan, good:xy.good, bad:xy.bad, gender:o.gender});
+      const rel = relAll.slice(0, 6);
+      const nFit = relAll.filter(x=>x.ok>0).length, nHit = relAll.filter(x=>x.ok<0).length;
+      const tone = nFit > nHit ? {c:'fit', t:'喜多忌少：宜进——谈单、扩产、走动都顺，该出手就别拖'}
+        : nHit > nFit ? {c:'hit', t:'忌多喜少：宜守——钱账、合同、身体三处收紧，别上新摊子'}
+        : {c:'', t:'喜忌相抵：进退看自己节奏，主动权还在手上'};
       ln.push(`<div class="lnc ${bad?'bad':good?'good':'mid'}" data-lny="${y}" role="button" tabindex="0">
         <div class="lnh"><b>${y} ${gz}</b><i>${age} 岁 · 走 ${step.gz} 大运</i><u>${g1}</u></div>
         <div class="lnr">${rel.length
-          ? rel.map(x=>`<span class="r-${x.k}">${x.k}｜${x.t}</span>`).join('')
+          ? rel.map(x=>`<span class="r-${x.k}"><b>${x.k}｜${x.t}</b><em class="${x.ok>0?'fit':x.ok<0?'hit':''}">${x.note}</em></span>`).join('')
           : '<span class="r-none">与本命、大运没有明显的刑冲合会，属于平顺之年</span>'}</div>
+        ${relAll.length ? `<div class="lntone ${tone.c}">${tone.t}</div>` : ''}
       </div>`);
     }
 
@@ -2960,7 +3090,8 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       </div>
 
       <div class="block">
-        <div class="block-hd"><b>流年 · 与大运同看</b><em>未来六年 · 刑冲破害与合会</em></div>
+        <div class="block-hd"><b>流年 · 与大运同看</b><em>未来六年 · 合化喜忌与刑冲破害</em></div>
+        <div class="kn">口径取自本门笔记：旺衰百分制定用神（助损分列、不相减）→ 合会取化气 → 化出五行的十神定喜忌 → 宫位分限（年 0–16／月 17–32／日 33–48／时 49 后）看六亲。</div>
         <p class="lnref">本命 ${P.map(p=>p.gz).join('　')}　｜　现在第 ${cur.i} 步 <b>${cur.gz}</b>（${cur.from}–${cur.to} 岁）　｜　${curY} 年 <b>${gzNow}</b>（${E.shishen(dayGan, gzNow[0])}）</p>
         <div class="lnlist">${ln.join('')}</div>
         <p class="dy-tip">点任一年，下面流月跟着换年</p>
