@@ -4361,20 +4361,22 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       : '可动可守：跟着外部节奏走，别人推一把就往哪走一步，不必强求主动。';
     return {gw:gw, zw:zw, good:good, bad:bad, tone:tone, act:act};
   }
-  function renderDyDetail(r, idx){
-    const box = Q('#dyDetail'); if(!box) return;
+  function renderDyDetail(r, idx, root){
+    const rt = root || Q('#panBaziOut') || document;
+    const box = rt.querySelector('#dyDetail'); if(!box) return;
     const d = r.dy.list.filter(function(x){ return x.i===idx; })[0]; if(!d) return;
     const w = dyWords(d, r.xy);
     const g1 = E.shishen(r.b.pillars[2].gan, d.gan);
     box.innerHTML = `<div class="ph">第 ${d.i} 步 · ${d.from}–${d.to} 岁</div>
       <b>${d.gz}</b>　天干${d.gan}${w.gw}（对日元为${g1}）、地支${d.zhi}${w.zw}。<br>
       ${w.tone}：${w.act}`;
-    [].forEach.call(box.parentNode.querySelectorAll('.dy[data-dyi]'), function(x){
+    [].forEach.call(rt.querySelectorAll('.dy[data-dyi]'), function(x){
       x.classList.toggle('sel', +x.dataset.dyi === idx);
     });
   }
-  function renderLnDetail(r, y){
-    const box = Q('#lnDetail'); if(!box) return;
+  function renderLnDetail(r, y, root){
+    const rt = root || Q('#panBaziOut') || document;
+    const box = rt.querySelector('#lnDetail'); if(!box) return;
     const gz = E.liunian(y);
     const gw = E.GAN_WX[gz[0]], zw = E.ZHI_WX[gz[1]];
     const g1 = E.shishen(r.b.pillars[2].gan, gz[0]);
@@ -4385,13 +4387,14 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
     box.innerHTML = `<div class="ph">${y} 年 · ${gz} · ${age>=0?age:0} 岁${inDy?'（走 '+inDy.gz+' 大运）':''}</div>
       年干${gw}、年支${zw}，与日元为 <b>${g1}</b>。${bad?'这一年偏紧：宜收、宜守，别在这年做不可逆的决定':good?'这一年顺：该办的事挑这年办，进度容易推得动':'这一年平：按部就班，成事靠积累不靠运气'}。<br>
       流月已按 ${gz[0]} 年重排，见下表。`;
-    [].forEach.call(box.parentNode.querySelectorAll('.dy[data-lny]'), function(x){
+    [].forEach.call(rt.querySelectorAll('.dy[data-lny]'), function(x){
       x.classList.toggle('sel', +x.dataset.lny === y);
     });
   }
-  function setLnYear(y){
+  function setLnYear(y, root){
+    const rt = root || Q('#panBaziOut') || document;
     const gz = E.liunian(y);
-    const hd = Q('#lnMonHd'), sub = Q('#lnMonSub'), grid = Q('#lnMonths');
+    const hd = rt.querySelector('#lnMonHd'), sub = rt.querySelector('#lnMonSub'), grid = rt.querySelector('#lnMonths');
     if(!hd || !grid) return;
     hd.textContent = y + ' 年流月';
     sub.textContent = gz + ' 年 · 寅月起';
@@ -4400,22 +4403,23 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       return '<div class="mo"><b>'+m.gan+m.zhi+'</b><i>'+MON_NAME[i]+'月</i><i>'+E.shishen(dayGan, m.gan)+'</i></div>';
     }).join('');
   }
-  function wireBazi(r, o){
+  function wireBazi(r, o, root){
     window.__BZ_DAYGAN = r.b.pillars[2].gan;
     window.__BZ_Y = o.y;
-    const out = Q('#panBaziOut');
-    if(!out || out.__wired) { if(out) out.__wired = true; }
+    const out = root || Q('#panBaziOut');
+    if(!out) return;
+    out.__wired = true;
     const curAge = new Date().getFullYear() - o.y;
     const cur = r.dy.list.filter(function(d){ return curAge >= d.from && curAge < d.to; })[0];
-    renderDyDetail(r, cur ? cur.i : 1);
-    renderLnDetail(r, new Date().getFullYear());
-    if(out && !out.__bound){
+    renderDyDetail(r, cur ? cur.i : 1, out);
+    renderLnDetail(r, new Date().getFullYear(), out);
+    if(!out.__bound){
       out.__bound = true;
       out.addEventListener('click', function(e){
         const a = e.target.closest('.dy[data-dyi]');
         const b = e.target.closest('.dy[data-lny]');
-        if(a && out.__r){ renderDyDetail(out.__r, +a.dataset.dyi); return; }
-        if(b && out.__r){ const y = +b.dataset.lny; renderLnDetail(out.__r, y); setLnYear(y); return; }
+        if(a && out.__r){ e.preventDefault(); renderDyDetail(out.__r, +a.dataset.dyi, out); return; }
+        if(b && out.__r){ e.preventDefault(); const y = +b.dataset.lny; renderLnDetail(out.__r, y, out); setLnYear(y, out); return; }
       });
     }
     out.__r = r;
@@ -4452,6 +4456,11 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
         savesSet(list); renderSaved();
         submitRec(rec);
       }catch(e){}
+      const fq = freeQimenHTML(o);
+      out.insertAdjacentHTML('beforeend', '<div class="block-hd" style="margin:18px 0 8px"><b>八字 · 公开部分</b><em>到未来三年为止</em></div>');
+      out.insertAdjacentHTML('beforeend', freeBaziHTML(o));
+      out.insertAdjacentHTML('beforeend', '<div class="block-hd" style="margin:18px 0 8px"><b>阴盘奇门 · 命盘</b><em>公开部分</em></div>');
+      if(fq) out.insertAdjacentHTML('beforeend', fq);
       return;
     }
     try{
@@ -4643,9 +4652,39 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       <div class="block-hd"><b>已收到</b><em>提交成功</em></div>
       <div class="pread"><h4>${nm}${o.gender?' · '+o.gender:''}</h4>
         <p>出生：<b>${o.y}-${pad(o.m)}-${pad(o.d)} ${pad(o.h)}:${pad(o.mi)}</b>（${o.unknown?'时辰不详':shichen(o.h)+'时'}${o.tst?' · 已校正真太阳时':''}）</p></div>
-      <p class="pan-note">八字命盘、阴盘奇门命盘与逐项解读，由老师在后台按本门口径（滋芸易学门／不工体系）出盘，出好后经客服微信发你。盘面细节不在客户端展开，避免断章取义。</p>
+      <p class="pan-note">已按本门口径（滋芸易学门／不工体系）出好盘。下面先给公开部分：日主性格、强弱喜忌、格局、财富、学业、婚姻、适合行业，一直到未来三年；六亲、大运走势、未来六年逐年流年与流月、以及该动该守的月份，在老师后台，付款后经客服微信发你。</p>
       <p class="mini-note">要加急或补充资料（现居城市、所问之事），直接发客服微信 Q294776009，备注姓名。</p>
     </div>`;
+  }
+
+  /* ===== 客户端公开部分：八字看到「未来三年」为止，奇门给盘面 ===== */
+  function lockCard(){
+    return `<div class="pan-cta" style="margin-top:14px">
+      <b>再往下是付费部分</b>
+      <p>六亲、大运走势、未来六年逐年的合化喜忌、流月落到具体月份，以及这盘该动该守的时间点，都在老师后台按本门口径出好，付款后经客服微信发你。</p>
+      <div class="row">
+        <button class="solid" data-pan-buy="bazi">约八字详批 ¥588</button>
+        <button data-pan-buy="qimen">约奇门问事 ¥588</button>
+      </div>
+      <p class="mini-note">客服微信 Q294776009 · 294776009@qq.com</p>
+    </div>`;
+  }
+  function freeBaziHTML(o){
+    try{
+      let h = baziPanel(o).html;
+      const i = h.indexOf('<div class="pread"><h4>六亲</h4>');
+      if(i > 0) h = h.slice(0, i) + '</div>';
+      return h + lockCard();
+    }catch(e){ return ''; }
+  }
+  function freeQimenHTML(o){
+    try{
+      const q = qimenPanel({y:o.y,m:o.m,d:o.d,h:o.h,mi:o.mi,gender:o.gender,type:'ming',yin:true,kind:'other',name:o.name||''}, 'other');
+      let h = q.html;
+      const i = h.indexOf('<div class="pan-card">');
+      if(i > 0) h = h.slice(0, i);
+      return h + lockCard();
+    }catch(e){ return ''; }
   }
 
   /* ================= 老师后台（客户端不可见） ================= */
@@ -4733,7 +4772,7 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       out.innerHTML = '<div class="block"><div class="block-hd"><b>' + (r.name||'未命名') + ' 的盘</b><em>' + fmtSave(r) + '</em></div>'
         + '<p class="mini-note">提交时间 ' + tsTxt(r.ts) + '　·　按本门百分制旺衰 + 滋芸同款阴盘奇门出盘</p></div>'
         + res.html;
-      wireBazi(res, o);
+      wireBazi(res, o, out);
       const q = qimenPanel({y:o.y, m:o.m, d:o.d, h:o.h, mi:o.mi, gender:o.gender, type:'ming', yin:true, kind:'other', name:o.name}, 'other');
       out.insertAdjacentHTML('beforeend', q.html);
       out.__q = q.q;
