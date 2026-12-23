@@ -4436,6 +4436,10 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
     /* 客户端只回执：盘面与断语在老师后台生成 */
     if(!ADMIN){
       out.innerHTML = receiptHTML(o);
+      if(!(Q('#panName').value||'').trim()){
+        out.insertAdjacentHTML('afterbegin','<p class="pan-note">还没填姓名——补个姓名再点一次排盘，老师出好盘才好对上人（客服微信 Q294776009）。</p>');
+        return;
+      }
       try{
         const nm0 = (Q('#panName').value||'').trim();
         const rec = { name: nm0||'未命名', gender:o.gender, birth:Q('#panBirth').value,
@@ -4446,6 +4450,7 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
         let list = savesGet().filter(function(x){ return !(x.name===rec.name && x.birth===rec.birth && x.hourIdx===rec.hourIdx); });
         list.unshift(rec); if(list.length > 80) list = list.slice(0,80);
         savesSet(list); renderSaved();
+        submitRec(rec);
       }catch(e){}
       return;
     }
@@ -4549,8 +4554,23 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
   });
 
   /* ---------- 按姓名存档（本机 + 可选同步到后台） ---------- */
-  const WS_SYNC = { url:'', // 后台同步地址（填了才会推送到商家后台）
+  const WS_API = 'https://wenshi-api-hgdptejcpd.cn-hongkong.fcapp.run';  // 阿里云 FC：提交/拉取都走它
+  const WS_SYNC = { url:'', // 备用同步地址（不用可留空）
                     key:'' };
+  const SENT_KEY = 'ws_sent_v1';
+  /* 客户提交上云（失败也不影响回执，本机仍留档） */
+  function submitRec(rec){
+    try{
+      const sent = JSON.parse(localStorage.getItem(SENT_KEY)||'{}');
+      const sig = (rec.name||'')+'|'+(rec.birth||'')+'|'+(rec.hourIdx||'');
+      if(sent[sig] && Date.now() - sent[sig] < 6*3600*1000) return;   // 6 小时内同名同生日同钟点不重复上报
+      fetch(WS_API, {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({action:'submit', rec:rec})})
+        .then(function(r){ return r.json(); })
+        .then(function(j){ if(j && j.ok){ sent[sig]=Date.now(); try{ localStorage.setItem(SENT_KEY, JSON.stringify(sent)); }catch(e){} } })
+        .catch(function(){});
+    }catch(e){}
+  }
   const SAVE_KEY = 'ws_pan_saves_v1';
   function savesGet(){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY)||'[]'); }catch(e){ return []; } }
   function savesSet(a){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(a)); }catch(e){} }
@@ -4645,26 +4665,66 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
              gender:(r.gender === '女' ? '女' : '男'), name:r.name||'',
              lon:(parseFloat(r.lon)||120), tst:!!r.tst, unknown:(HOUR_OPTS[hi] && /不详/.test(HOUR_OPTS[hi][0])) };
   }
+  let admTried = false;
   function adminPaint(){
     const gate = Q('#admGate'), body = Q('#admBody');
     if(!gate || !body) return;
     gate.hidden = ADMIN; body.hidden = !ADMIN;
     const segQ = document.querySelector('#panSeg button[data-pmode="qimen"]');
     if(segQ) segQ.hidden = !ADMIN;
-    if(ADMIN) adminList();
+    if(ADMIN){
+      if(ADM_PW){ if(!admTried){ admTried = true; adminRefresh(ADM_PW, true); } else if(ADM_ITEMS) adminList(); else adminList(true); }
+      else adminList(true);
+    }
   }
-  function adminList(){
+  let ADM_ITEMS = null, ADM_PW = '';
+  try{ ADM_PW = sessionStorage.getItem('ws_admin_pw') || ''; }catch(e){}
+  function admSay(msg){ const t = Q('#admTip'); if(t) t.textContent = msg || ''; }
+  function adminRefresh(pw, quiet){
     const box = Q('#admList'); if(!box) return;
-    const list = savesGet();
-    box.innerHTML = '<div class="block-hd"><b>客户提交</b><em>' + list.length + ' 份</em></div>'
+    if(!pw){ return; }
+    admSay(quiet ? '' : '正在拉云端提交…');
+    fetch(WS_API, {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({action:'list', pw:pw})})
+      .then(function(r){ return r.json().then(function(j){ return {code:r.status, j:j}; }); })
+      .then(function(o){
+        if(!o.j || !o.j.ok){
+          if(o.code === 403){
+            ADMIN = false; ADM_PW = ''; ADM_ITEMS = null; admTried = false;
+            try{ sessionStorage.removeItem('ws_admin'); sessionStorage.removeItem('ws_admin_pw'); }catch(e){}
+            adminPaint();
+            admSay('密码不对，再试一次。');
+          } else { adminFail('云端读取失败：' + ((o.j&&o.j.msg)||'未知')); }
+          return;
+        }
+        ADM_ITEMS = (o.j.items||[]).map(function(r){ r.ts = r._ts || r.ts; return r; });
+        ADM_PW = pw;
+        try{ sessionStorage.setItem('ws_admin_pw', pw); }catch(e){}
+        admSay('');
+        adminList();
+      })
+      .catch(function(){ adminFail('连不上云端，先看本机存档。'); adminList(true); });
+  }
+  function adminFail(msg){
+    admSay(msg);
+    ADM_ITEMS = null;
+    adminList(true);
+  }
+  function adminList(localOnly){
+    const box = Q('#admList'); if(!box) return;
+    const cloud = !!ADM_ITEMS && !localOnly;
+    const list = cloud ? ADM_ITEMS : savesGet();
+    box.innerHTML = '<div class="block-hd"><b>客户提交</b><em>' + list.length + ' 份' + (cloud ? ' · 云端' : ' · 本机') + '</em>'
+      + (cloud ? '<button type="button" class="mini-btn" id="admReload" style="margin-left:auto">刷新</button>' : '') + '</div>'
       + (list.length ? list.map(function(r, i){
           return '<div class="arow"><div><b>' + (r.name||'未命名') + ' · ' + (r.gender||'') + '</b><i>' + fmtSave(r) + ' · 提交 ' + tsTxt(r.ts) + '</i></div>'
-            + '<button type="button" class="mini-btn" data-adm="' + i + '">排盘解读</button></div>';
+            + '<button type="button" class="mini-btn" data-adm="' + i + '">排盘解读</button>'
+            + '<button type="button" class="mini-btn" data-admdel="' + i + '">删</button></div>';
         }).join('')
         : '<p class="mini-note">还没有提交。客户在「排盘」页填完出生日期·时辰点排盘，记录就进这里。</p>');
   }
   function adminOpen(i){
-    const r = savesGet()[i]; if(!r) return;
+    const r = (ADM_ITEMS || savesGet())[i]; if(!r) return;
     const out = Q('#admOut'); if(!out) return;
     const o = recToO(r);
     out.innerHTML = '<p class="pan-note">正在出盘…</p>';
@@ -4685,20 +4745,32 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
   }
   if(Q('#admGo')) Q('#admGo').addEventListener('click', function(){
     const pw = (Q('#admPw').value||'').trim();
-    if(pw !== ADMIN_PW){ Q('#admTip').textContent = '密码不对，再试一次。'; return; }
+    if(!pw){ admSay('先输后台密码。'); return; }
+    ADM_PW = pw;
     ADMIN = true;
     try{ sessionStorage.setItem('ws_admin','1'); }catch(e){}
     Q('#admPw').value = '';
-    Q('#admTip').textContent = '';
-    adminPaint();
+    adminPaint();            // 先开屏，云端校验结果回来再定
+    adminRefresh(pw);
   });
   if(Q('#admList')) Q('#admList').addEventListener('click', function(e){
+    if(e.target.closest('#admReload')){ adminRefresh(ADM_PW); return; }
+    const del = e.target.closest('[data-admdel]');
+    if(del){
+      const i = +del.dataset.admdel, r = (ADM_ITEMS || [])[i];
+      if(!r || !r._key){ return; }
+      if(!confirm('删掉「' + (r.name||'未命名') + '」这条提交？')) return;
+      fetch(WS_API, {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({action:'del', pw:ADM_PW, key:r._key})})
+        .then(function(){ adminRefresh(ADM_PW, true); });
+      return;
+    }
     const b = e.target.closest('[data-adm]'); if(!b) return;
     adminOpen(+b.dataset.adm);
   });
   if(Q('#admExit')) Q('#admExit').addEventListener('click', function(){
-    ADMIN = false;
-    try{ sessionStorage.removeItem('ws_admin'); }catch(e){}
+    ADMIN = false; ADM_ITEMS = null; admTried = false; ADM_PW = '';
+    try{ sessionStorage.removeItem('ws_admin'); sessionStorage.removeItem('ws_admin_pw'); }catch(e){}
     Q('#admOut').innerHTML = '';
     adminPaint(); go('pan');
   });
