@@ -344,6 +344,18 @@ ul,ol{list-style:none}
 .monote li.ok:before{background:var(--ok)}
 .msum{font-size:11.5px;line-height:1.65;color:var(--ink-2);margin:7px 0 0;background:#FBFCFF;border:1px dashed var(--line);border-radius:9px;padding:7px 9px}
 .msum b{color:var(--blue)}
+/* 后台 · 旧盘导入与原文 */
+.lg-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 4px}
+.lg-bar span{font-size:11px;color:var(--muted);flex:1 1 160px;line-height:1.5}
+.tag-legacy{display:inline-block;font-size:9.5px;font-style:normal;color:#8A5A00;background:#FFF4DC;border:1px solid #F3DFB0;border-radius:6px;padding:0 4px;margin-left:4px;vertical-align:1px}
+.lg-hd{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}
+.lg-hd span{font-size:11px;color:var(--ink-2);background:var(--line-2);border-radius:99px;padding:4px 9px}
+.lg-hd span b{color:var(--blue-deep)}
+.legacy-t{font-family:var(--serif);font-size:12.5px;line-height:1.85;color:var(--ink);
+  background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 11px;margin:6px 0 0}
+  .legacy-t .lg-p{white-space:pre-wrap;word-break:break-word}
+  .legacy-t .lg-tb{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:3px 0;padding:5px 7px;background:#fafbfd;border:1px solid #eef1f6;border-radius:8px}
+  .legacy-t .lg-tb pre{margin:0;white-space:pre;font:inherit;font-size:10.5px;line-height:1.8;color:#2a3140}
 /* 后台盘面 */
 .adm-pan{margin:12px 0 4px;border:1px solid var(--blue-line);border-radius:14px;padding:11px 11px 9px;background:#FAFCFF}
 .adm-pan h5{margin:0 0 8px;font-size:12.5px;color:var(--blue-deep);font-family:var(--serif);display:flex;justify-content:space-between}
@@ -1038,6 +1050,11 @@ body.is-admin #tabbar{display:none}
         <p class="mini-note" id="admTip"></p>
       </div>
       <div id="admBody" hidden>
+        <div class="lg-bar">
+          <button class="mini-btn" id="admLegacy" type="button">导入旧盘（RTF / TXT）</button>
+          <input type="file" id="admFile" accept=".rtf,.txt" multiple hidden>
+          <span id="admLegacyTip">老排盘软件导出的 .rtf 直接贴进来，原文存云端，随时对照看。</span>
+        </div>
         <div id="admList"></div>
         <div id="admOut"></div>
         <button class="mini-btn" id="admExit" type="button" style="margin:10px 0 0">退出后台</button>
@@ -4870,6 +4887,162 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
     const d = new Date(t);
     return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
   }
+
+  /* ---------- 旧盘（老排盘软件导出的 RTF / TXT）导入与展示 ---------- */
+  function hEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function stripRtfGroups(s){
+    const names = ['\\fonttbl','\\colortbl','\\stylesheet','\\info','\\pict','\\*','\\listtable','\\listoverridetable',
+      '\\rsidtbl','\\themedata','\\colorschememapping','\\datastore','\\latentstyles','\\xmlnstbl','\\mmathPr',
+      '\\filetbl','\\revtbl','\\fldinst','\\generator','\\listpicture'];
+    let out = '', i = 0;
+    while(i < s.length){
+      if(s.charAt(i) === '{'){
+        const head = s.slice(i, i + 22);
+        let hit = false;
+        for(let k=0; k<names.length; k++){ if(head.indexOf('{'+names[k]) === 0){ hit = true; break; } }
+        if(hit){
+          let d = 0, j = i;
+          for(; j < s.length; j++){
+            const c = s.charAt(j);
+            if(c === '{') d++;
+            else if(c === '}'){ d--; if(d === 0){ j++; break; } }
+          }
+          i = j; continue;
+        }
+      }
+      out += s.charAt(i); i++;
+    }
+    return out;
+  }
+  function rtfToText(raw){
+    if(raw.indexOf('{\\rtf') < 0) return raw;
+    const body = stripRtfGroups(raw);
+    const dec = new TextDecoder('gbk');
+    const bytes = [], parts = [];
+    const flush = function(){
+      if(bytes.length){ try{ parts.push(dec.decode(new Uint8Array(bytes))); }catch(e){ parts.push(''); } bytes.length = 0; }
+    };
+    const re = /\\'([0-9a-fA-F]{2})|\\([a-zA-Z]+)(-?\d+)? ?|\\[\\{}]|[{}]|[\r\n]|([^\\{}\r\n]+)/g;
+    let m;
+    while((m = re.exec(body))){
+      if(m[1]){ bytes.push(parseInt(m[1], 16)); continue; }
+      if(m[2]){
+        const w = m[2];
+        if(w === 'par' || w === 'line' || w === 'sect' || w === 'pard'){ flush(); parts.push('\n'); }
+        else if(w === 'tab'){ flush(); parts.push('\t'); }
+        else if(w === 'u' && m[3]){ flush(); parts.push(String.fromCharCode(((+m[3]) + 65536) % 65536)); }
+        else if(w === 'emdash'){ flush(); parts.push('—'); }
+        continue;
+      }
+      if(m[4]){ flush(); parts.push(m[4]); }
+    }
+    flush();
+    return parts.join('').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n');
+  }
+  function legacySummary(t){
+    const s = String(t||'').replace(/\u3000/g, ' ');
+    const o = {name:'', gender:'', birth:'', gz:'', qi:'', gong:''};
+    const m = s.match(/^(.+?)（([男女])命）/m);
+    if(m){ o.name = m[1].trim(); o.gender = m[2]; }
+    const b = s.match(/公历日期：\s*(\d{4})年(\d{1,2})月(\d{1,2})日(\d{1,2})时(\d{1,2})分/);
+    if(b){ o.birth = b[1] + '-' + pad(b[2]) + '-' + pad(b[3]) + ' ' + pad(b[4]) + ':' + pad(b[5]); }
+    const i = s.indexOf('八字：');
+    if(i >= 0){
+      const seg = s.slice(i, i + 300).split('\n');
+      const l1 = (seg[0] || '').replace(/[^\u4e00-\u9fa5]/g, '').replace('八字', '');
+      const l2 = (seg[1] || '').replace(/[^\u4e00-\u9fa5]/g, '');
+      if(l1.length >= 4 && l2.length >= 4){
+        o.gz = [0,1,2,3].map(function(k){ return l1.charAt(k) + l2.charAt(k); }).join(' ');
+      }
+    }
+    const q = s.match(/命主从(.+?)开始行大运/); if(q) o.qi = q[1];
+    const g = s.match(/命宫：\s*([^\s　]+)/); if(g) o.gong = g[1];
+    return o;
+  }
+  /* 原文是按「半角空格 = 半个汉字」排的，换成等宽的全角空格，手机上也对得上列 */
+  function fixLegacyText(t){
+    return String(t || '').replace(/[ ]+/g, function(run){
+      const n = run.length;
+      let out = '';
+      for(let k = 0; k < Math.floor(n / 2); k++) out += '\u3000';
+      if(n % 2) out += '\u2002';
+      return out;
+    });
+  }
+  /* 逐行分：带表格式空格的行走「横滑原表」，其余走自动换行正文 */
+  function legacyBody(t){
+    const lines = String(t || '').split('\n');
+    let html = '', buf = [], tbl = [];
+    function flushP(){ if(buf.length){ html += '<div class="lg-p">' + hEsc(buf.join('\n')) + '</div>'; buf = []; } }
+    function flushT(){ if(tbl.length){ html += '<div class="lg-tb"><pre>' + hEsc(fixLegacyText(tbl.join('\n'))) + '</pre></div>'; tbl = []; } }
+    lines.forEach(function(l){
+      if((l.match(/\u3000/g) || []).length >= 4){ flushP(); tbl.push(l); }
+      else { flushT(); buf.push(l); }
+    });
+    flushP(); flushT();
+    return html;
+  }
+  function decodeAny(u8){
+    try{ return new TextDecoder('gbk').decode(u8); }catch(e){ try{ return new TextDecoder('utf-8').decode(u8); }catch(e2){ return ''; } }
+  }
+  function legacyImport(files){
+    const arr = [].slice.call(files || []);
+    if(!arr.length) return;
+    const tip = Q('#admLegacyTip');
+    let done = 0; const fails = [];
+    if(tip) tip.textContent = '正在读文件…';
+    const next = function(){
+      if(!arr.length){
+        if(tip) tip.textContent = '导入完成 ' + done + ' 份' + (fails.length ? ('，失败 ' + fails.length + '：' + fails.join('、')) : '') + '。';
+        if(ADM_PW) adminRefresh(ADM_PW, true);
+        return;
+      }
+      const f = arr.shift();
+      const fr = new FileReader();
+      fr.onload = function(){
+        try{
+          const u8 = new Uint8Array(fr.result);
+          const raw = new TextDecoder('latin1').decode(u8);
+          const txt = /\.rtf$/i.test(f.name) ? rtfToText(raw) : decodeAny(u8);
+          const m = legacySummary(txt);
+          const rec = {kind:'legacy', name:(m.name || f.name.replace(/\.[^.]+$/, '')), gender:m.gender,
+            birth:m.birth, gz:m.gz, qi:m.qi, gong:m.gong, src:f.name, text:txt, ts:Date.now()};
+          fetch(WS_API, {method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({action:'submit', rec:rec})})
+            .then(function(r){ return r.json(); })
+            .then(function(j){ if(j && j.ok) done++; else fails.push(f.name); next(); })
+            .catch(function(){ fails.push(f.name); next(); });
+        }catch(e){ fails.push(f.name); next(); }
+      };
+      fr.onerror = function(){ fails.push(f.name); next(); };
+      fr.readAsArrayBuffer(f);
+    };
+    next();
+  }
+  function openLegacy(r){
+    const out = Q('#admOut'); if(!out) return;
+    const paint = function(rec){
+      const m = legacySummary(rec.text || '');
+      out.innerHTML = '<div class="block"><div class="block-hd"><b>' + hEsc(rec.name || '未命名') + ' · 旧盘原文</b><em>导入 ' + tsTxt(rec.ts) + '</em></div>'
+        + '<div class="lg-hd">'
+        +   (m.birth ? '<span>公历 <b>' + hEsc(m.birth) + '</b></span>' : '')
+        +   (m.gz ? '<span>四柱 <b>' + hEsc(m.gz) + '</b></span>' : '')
+        +   (m.qi ? '<span>起运 <b>' + hEsc(m.qi) + '</b></span>' : '')
+        +   (m.gong ? '<span>命宫 <b>' + hEsc(m.gong) + '</b></span>' : '')
+        +   (rec.src ? '<span>源文件 <b>' + hEsc(rec.src) + '</b></span>' : '')
+        + '</div>'
+        + '<p class="mini-note">下面是当年那份排盘软件导出的原文，原样留存（宽表可左右滑动）。要和本门盘面对照，按上面的生日在「排盘」里再出一盘即可。</p>'
+        + '<div class="legacy-t">' + legacyBody(rec.text || '') + '</div></div>';
+      out.scrollIntoView({behavior:'smooth', block:'start'});
+    };
+    if(r.text){ paint(r); return; }
+    out.innerHTML = '<p class="pan-note">正在取原文…</p>';
+    fetch(WS_API, {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({action:'rec', pw:ADM_PW, key:r._key})})
+      .then(function(x){ return x.json(); })
+      .then(function(j){ if(j && j.ok && j.rec) paint(j.rec); else out.innerHTML = '<p class="pan-note">取不到原文：' + ((j && j.msg) || '') + '</p>'; })
+      .catch(function(){ out.innerHTML = '<p class="pan-note">连不上云端，取不到原文。</p>'; });
+  }
   function recToO(r){
     const p = (r.birth||'').split('-').map(Number);
     const hi = parseInt(r.hourIdx, 10) || 0;
@@ -4930,14 +5103,20 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
     box.innerHTML = '<div class="block-hd"><b>客户提交</b><em>' + list.length + ' 份' + (cloud ? ' · 云端' : ' · 本机') + '</em>'
       + (cloud ? '<button type="button" class="mini-btn" id="admReload" style="margin-left:auto">刷新</button>' : '') + '</div>'
       + (list.length ? list.map(function(r, i){
-          return '<div class="arow"><div><b>' + (r.name||'未命名') + ' · ' + (r.gender||'') + '</b><i>' + fmtSave(r) + ' · 提交 ' + tsTxt(r.ts) + '</i></div>'
-            + '<button type="button" class="mini-btn" data-adm="' + i + '">排盘解读</button>'
+          const lg = r.kind === 'legacy';
+          return '<div class="arow"><div><b>' + (r.name||'未命名') + ' · ' + (r.gender||'')
+            + (lg ? '<em class="tag-legacy">旧盘</em>' : '') + '</b><i>'
+            + (lg ? (('原文 ' + Math.round(((r._big || (r.text||'').length) / 1024)) + 'KB') + (r.gz ? ' · ' + r.gz : '') + ' · 导入 ')
+            : (fmtSave(r) + ' · 提交 '))
+            + tsTxt(r.ts) + '</i></div>'
+            + '<button type="button" class="mini-btn" data-adm="' + i + '">' + (lg ? '看原文' : '排盘解读') + '</button>'
             + '<button type="button" class="mini-btn" data-admdel="' + i + '">删</button></div>';
         }).join('')
         : '<p class="mini-note">还没有提交。客户在「排盘」页填完出生日期·时辰点排盘，记录就进这里。</p>');
   }
   function adminOpen(i){
     const r = (ADM_ITEMS || savesGet())[i]; if(!r) return;
+    if(r.kind === 'legacy'){ openLegacy(r); return; }
     const out = Q('#admOut'); if(!out) return;
     const o = recToO(r);
     out.innerHTML = '<p class="pan-note">正在出盘…</p>';
@@ -4965,6 +5144,12 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
     Q('#admPw').value = '';
     adminPaint();            // 先开屏，云端校验结果回来再定
     adminRefresh(pw);
+  });
+  if(Q('#admLegacy')) Q('#admLegacy').addEventListener('click', function(){
+    const f = Q('#admFile'); if(f){ f.value = ''; f.click(); }
+  });
+  if(Q('#admFile')) Q('#admFile').addEventListener('change', function(){
+    legacyImport(this.files);
   });
   if(Q('#admList')) Q('#admList').addEventListener('click', function(e){
     if(e.target.closest('#admReload')){ adminRefresh(ADM_PW); return; }
