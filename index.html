@@ -320,6 +320,30 @@ ul,ol{list-style:none}
 .mo{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 2px;text-align:center}
 .mo b{display:block;font-family:var(--serif);font-size:13px;color:var(--ink)}
 .mo i{display:block;font-style:normal;font-size:9.5px;color:var(--muted);margin-top:2px}
+.mo{cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.mo:hover{border-color:#C9D8F5}
+.mo.sel{border-color:var(--blue);background:#F6F9FF;box-shadow:0 0 0 2px rgba(27,84,196,.12)}
+.mo em{display:block;font-style:normal;font-size:9px;line-height:1.3;margin-top:3px;color:#8C99AC}
+.mo em.warn{color:var(--warn);font-weight:600}
+.mo em.ok{color:var(--ok)}
+.momap{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 6px}
+.momap>div{background:#fff;border:1px solid var(--line);border-radius:9px;padding:6px 4px;text-align:center}
+.momap i{display:block;font-style:normal;font-size:9.5px;color:var(--muted)}
+.momap b{display:block;font-family:var(--serif);font-size:14px;color:var(--ink);margin-top:2px}
+.momap em{display:block;font-style:normal;font-size:9px;color:var(--muted)}
+.gz4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.gz4>div{background:var(--line-2);border:1px solid var(--line);border-radius:9px;padding:5px 3px;text-align:center}
+.gz4 i{display:block;font-style:normal;font-size:9px;color:var(--muted)}
+.gz4 b{display:block;font-family:var(--serif);font-size:13px;color:var(--ink)}
+.gz4 em{display:block;font-style:normal;font-size:9px;color:var(--muted)}
+.gz4>div.day{background:var(--blue-soft);border-color:var(--blue-line)}
+.monote{margin:6px 0 0;padding:0;list-style:none;font-size:12px;line-height:1.7}
+.monote li{position:relative;padding-left:11px;margin-bottom:3px}
+.monote li:before{content:'';position:absolute;left:1px;top:8px;width:4px;height:4px;border-radius:50%;background:var(--blue-mid)}
+.monote li.warn:before{background:#E0653A}
+.monote li.ok:before{background:var(--ok)}
+.msum{font-size:11.5px;line-height:1.65;color:var(--ink-2);margin:7px 0 0;background:#FBFCFF;border:1px dashed var(--line);border-radius:9px;padding:7px 9px}
+.msum b{color:var(--blue)}
 /* 后台盘面 */
 .adm-pan{margin:12px 0 4px;border:1px solid var(--blue-line);border-radius:14px;padding:11px 11px 9px;background:#FAFCFF}
 .adm-pan h5{margin:0 0 8px;font-size:12.5px;color:var(--blue-deep);font-family:var(--serif);display:flex;justify-content:space-between}
@@ -3292,13 +3316,15 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
         <div class="kn">口径取自本门笔记：旺衰百分制定用神（助损分列、不相减）→ 合会取化气 → 化出五行的十神定喜忌 → 宫位分限（年 0–16／月 17–32／日 33–48／时 49 后）看六亲。</div>
         <p class="lnref">本命 ${P.map(p=>p.gz).join('　')}　｜　现在第 ${cur.i} 步 <b>${cur.gz}</b>（${cur.from}–${cur.to} 岁）　｜　${curY} 年 <b>${gzNow}</b>（${E.shishen(dayGan, gzNow[0])}）</p>
         <div class="lnlist">${ln.join('')}</div>
-        <p class="dy-tip">点任一年，下面流月跟着换年</p>
+        <p class="dy-tip">点任一年，下面流月跟着换年；点某个月，看这月的用法与注意点</p>
         <div class="pdetail" id="lnDetail"></div>
         <div class="block-hd" style="margin:14px 0 8px"><b style="font-size:12.5px" id="lnMonHd">${curY} 年流月</b><em id="lnMonSub">${E.liunian(curY)} 年 · 寅月起</em></div>
         <div class="months" id="lnMonths">${lyue.map(function(m,i){
           const sg = E.shishen(dayGan, m.gan);
-          return `<div class="mo"><b>${m.gan}${m.zhi}</b><i>${['正','二','三','四','五','六','七','八','九','十','冬','腊'][i]}月</i><i>${sg}</i></div>`;
+          return `<div class="mo" data-moi="${i}"><b>${m.gan}${m.zhi}</b><i>${['正','二','三','四','五','六','七','八','九','十','冬','腊'][i]}月</i><i>${sg}</i></div>`;
         }).join('')}</div>
+        <p class="msum" id="moSum"></p>
+        <div class="pdetail" id="moDetail"></div>
         <p class="pan-note">盘面按传统子平法规则推演：节气、换日、起运都按分钟精算；身强弱按本门百分制（助／损分列）直出，喜用随之而定，作方向参考，具体的取舍与时机仍需当面拆。</p>
         <button class="btn line wide" data-pan-copy="bazi">复制盘面文字，发给客服也行</button>
       </div>
@@ -4391,17 +4417,158 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
       x.classList.toggle('sel', +x.dataset.lny === y);
     });
   }
-  function setLnYear(y, root){
+  /* ===== 流月单月：干支对四柱/大运/流年的关系与注意点 ===== */
+  const MO_GONG_S = ['年支','月支','日支','时支'];
+  const MO_CHONG = {子:'午',午:'子',丑:'未',未:'丑',寅:'申',申:'寅',卯:'酉',酉:'卯',辰:'戌',戌:'辰',巳:'亥',亥:'巳'};
+  const MO_HE = {子:'丑',丑:'子',寅:'亥',亥:'寅',卯:'戌',戌:'卯',辰:'酉',酉:'辰',巳:'申',申:'巳',午:'未',未:'午'};
+  const MO_HEHUA = {'子丑':'土','寅亥':'木','卯戌':'火','辰酉':'金','巳申':'水','午未':'土'};
+  const MO_HAI = {子:'未',未:'子',丑:'午',午:'丑',寅:'巳',巳:'寅',卯:'辰',辰:'卯',申:'亥',亥:'申',酉:'戌',戌:'酉'};
+  const MO_XING = {'寅巳':1,'巳申':1,'申寅':1,'丑戌':1,'戌未':1,'未丑':1,'子卯':1,'卯子':1};
+  function moRel(mz, z){
+    if(!mz || !z) return '';
+    if(MO_CHONG[mz]===z) return '冲';
+    if(MO_HE[mz]===z) return '合';
+    if(MO_XING[mz+z] || (mz===z && '辰午酉亥'.indexOf(mz)>=0)) return '刑';
+    if(MO_HAI[mz]===z) return '害';
+    return '';
+  }
+  function moHeHua(mz, z){ const k = mz<z ? mz+z : z+mz; return MO_HEHUA[k]||''; }
+  const SS_MONTH = {
+    '比肩':'同辈、朋友、合伙的事多；钱容易分出去，借支要看人',
+    '劫财':'分账、破财、被借支的月份；别替人担保、别合伙上新项目',
+    '食神':'说话、吃喝、出行、带人做事都顺；技术活、内容输出好办',
+    '伤官':'才华外露、口舌也多；对上说话留分寸，合同别抢着签',
+    '偏财':'偏门进项、外快、人情往来多；男命也是异性缘动的月份',
+    '正财':'正路进账、工资回款、把钱理清的月份；该收的账去收',
+    '七杀':'压力、对手、上级、突发的事；身体与安全多留心，别硬顶',
+    '正官':'文书、合同、考核、上级的事；按规矩办，越规矩越顺',
+    '偏印':'学习、证书、房子、偏门资源；心里容易想太多，别自己吓自己',
+    '正印':'贵人、长辈、批文、靠山；求人办事挑这个月'
+  };
+  function monthInfo(r, y, i){
+    const gzY = E.liunian(y);
+    const m = E.liuyue(gzY[0])[i];
+    const dayGan = r.b.pillars[2].gan;
+    const sg = E.shishen(dayGan, m.gan);
+    const gw = E.GAN_WX[m.gan], zw = E.ZHI_WX[m.zhi];
+    const goodN = (r.xy.good.indexOf(gw)>=0?1:0) + (r.xy.good.indexOf(zw)>=0?1:0);
+    const badN  = (r.xy.bad.indexOf(gw)>=0?1:0) + (r.xy.bad.indexOf(zw)>=0?1:0);
+    const tone = badN>goodN ? 'bad' : (goodN>badN ? 'good' : 'mid');
+    const age = y - (window.__BZ_Y || y);
+    const dy = r.dy.list.filter(function(d){ return age >= d.from && age < d.to; })[0];
+    const rels = [];
+    r.b.pillars.forEach(function(p, k){
+      const rr = moRel(m.zhi, p.zhi);
+      if(rr) rels.push({k:k, r:rr, z:p.zhi, hua:(rr==='合'?moHeHua(m.zhi,p.zhi):'')});
+    });
+    return {y:y, gzY:gzY, m:m, i:i, sg:sg, gw:gw, zw:zw, goodN:goodN, badN:badN, tone:tone,
+      age:age, dy:dy, rels:rels,
+      dyRel: dy ? moRel(m.zhi, dy.zhi) : '',
+      lnRel: moRel(m.zhi, gzY[1])};
+  }
+  function moTag(f){
+    const bad = f.tone==='bad' || f.dyRel==='冲' || f.lnRel==='冲' || f.rels.some(function(x){ return x.r==='冲'||x.r==='刑'; });
+    if(f.dyRel==='冲') return {txt:'冲大运', cls:'warn'};
+    if(f.lnRel==='冲') return {txt:'冲流年', cls:'warn'};
+    const rank = function(x){ return (x.r==='冲'?3:x.r==='刑'?2:x.r==='害'?1:0)*10 + (x.k===2?4:x.k===1?3:x.k===0?2:1); };
+    const top = f.rels.slice().sort(function(a,b){ return rank(b)-rank(a); })[0];
+    let txt;
+    if(top) txt = top.r + MO_GONG_S[top.k] + (f.rels.length>1 ? '等'+f.rels.length : '');
+    else txt = f.tone==='bad' ? '宜守' : (f.tone==='good' ? '可办' : '中平');
+    return {txt:txt, cls: bad ? 'warn' : (f.tone==='good' ? 'ok' : '')};
+  }
+  const MO_REL_SAY = {
+    '年支冲':'冲年支（长辈、老家）：长辈的事、老家房产的事会动，别在这月做买房、抵押这类大决定',
+    '年支合':'合年支：长辈那边好说话，家里的事、老家的事容易谈成',
+    '年支刑':'与年支相刑：长辈身体与心情多留意，话别说满',
+    '年支害':'与年支相害：家里容易有心结，长辈那边先顺着',
+    '月支冲':'冲月令（工作环境、父母兄弟）：换岗、搬动、职场变动多在这月，先摸清再表态',
+    '月支合':'合月令：与同事、兄弟、合作方对接顺，事能落地',
+    '月支刑':'与月令相刑：工作里容易被人绕，流程与权限先讲清',
+    '月支害':'与月令相害：合作里容易有暗耗，口头答应的事要落字',
+    '日支冲':'冲日支（自身、配偶）：自身最容易被搅动——出行、争执、睡眠、老毛病；配偶那边也要让一步',
+    '日支合':'合日支：人缘与合作都好办，谈感情、谈合作挑这月',
+    '日支刑':'与日支相刑：身体容易犯小毛病，情绪别压着',
+    '日支害':'与日支相害：与配偶容易生闷气，家里的事说开',
+    '时支冲':'冲时支（子女、下属、投资）：子女与下属的事、投资进出都会动，开车出门多留心',
+    '时支合':'合时支：子女与下属的事顺，投资进出也顺手',
+    '时支刑':'与时支相刑：下属与子女的事容易反复，投资别加码',
+    '时支害':'与时支相害：尾款、收尾的事容易被拖，盯紧一点'
+  };
+  function renderMoDetail(r, y, i, root){
+    const rt = root || Q('#panBaziOut') || document;
+    const box = rt.querySelector('#moDetail'); if(!box) return;
+    const f = monthInfo(r, y, i);
+    const P = r.b.pillars, dayGan = P[2].gan;
+    const ssOf = function(g){ return E.shishen(dayGan, g); };
+    const dy = f.dy;
+    const rows = [];
+    rows.push('<li><b>月干 '+f.m.gan+'（'+f.gw+'）为'+f.sg+'</b>：'+(SS_MONTH[f.sg]||'')+'。</li>');
+    if(f.tone==='bad'){
+      rows.push('<li class="warn">月干支落在你的<b>忌神</b>（'+f.gw+'／'+f.zw+'）：这月偏耗，宜守、宜收账；别开新摊子、别上杠杆，大决定往后压。</li>');
+    } else if(f.tone==='good'){
+      rows.push('<li class="ok">月干支落在你的<b>喜用</b>（'+f.gw+'／'+f.zw+'）：能借力的月份，该投、该谈、该签的趁这月办。</li>');
+    } else {
+      rows.push('<li>月干支喜忌各半：跟着外部节奏走，不必强求主动。</li>');
+    }
+    f.rels.forEach(function(x){
+      const key = MO_GONG_S[x.k] + x.r;
+      const hua = x.hua ? '（合化 '+x.hua+'）' : '';
+      const say = MO_REL_SAY[key] || (x.r + MO_GONG_S[x.k] + '：这个月这一宫容易动');
+      rows.push('<li class="'+((x.r==='冲'||x.r==='刑')?'warn':(x.r==='合'?'ok':''))+'">流月支 '+f.m.zhi+' 与 '+MO_GONG_S[x.k]+' '+x.z+' 相'+x.r+hua+'：'+say+'。</li>');
+    });
+    if(dy && f.dyRel){
+      rows.push('<li class="'+(f.dyRel==='冲'?'warn':'ok')+'">与这步大运 <b>'+dy.gz+'</b> 相'+f.dyRel+(f.dyRel==='合'?('（合化 '+(moHeHua(f.m.zhi,dy.zhi)||'')+'）'):'')+'：'
+        + (f.dyRel==='冲' ? '这是这十年里少有的转折月，事容易一件接一件来，重要的别压在这月硬办' : '这月是这步大运里最好用的月份之一，该谈的、该签的挑这月') + '。</li>');
+    }
+    if(f.lnRel){
+      rows.push('<li class="'+(f.lnRel==='冲'?'warn':'ok')+'">与流年 '+f.gzY+' 相'+f.lnRel+'：'
+        + (f.lnRel==='冲' ? '是本年应期最集中的月份，年内想动的事基本在这月见分晓' : '本年的打算在这月落实最省力') + '。</li>');
+    }
+    if(!f.rels.length && !f.dyRel && !f.lnRel){
+      rows.push('<li>这个月与四柱、大运、流年都不冲不合：平月，按自己的节奏走，把手上事做扎实。</li>');
+    }
+    box.innerHTML =
+      '<div class="ph">'+y+' 年 '+MON_NAME[i]+'月 · '+f.m.gan+f.m.zhi+'月 · 约 '+Math.max(f.age,0)+' 岁</div>'
+      + '<div class="momap">'
+      +   '<div><i>大运</i><b>'+(dy?dy.gz:'未起运')+'</b><em>'+(dy?Math.round(dy.from)+'–'+Math.round(dy.to)+' 岁':'')+'</em></div>'
+      +   '<div><i>流年</i><b>'+f.gzY+'</b><em>'+ssOf(f.gzY[0])+'</em></div>'
+      +   '<div><i>流月</i><b>'+f.m.gan+f.m.zhi+'</b><em>'+f.sg+'</em></div>'
+      + '</div>'
+      + '<div class="gz4">'
+      +   P.map(function(p,k){
+            return '<div'+(k===2?' class="day"':'')+'><i>'+p.name+'</i><b>'+p.gan+p.zhi+'</b><em>'+(k===2?'日元':ssOf(p.gan))+'</em></div>';
+          }).join('')
+      + '</div>'
+      + '<ul class="monote">'+rows.join('')+'</ul>';
+    [].forEach.call(rt.querySelectorAll('.mo[data-moi]'), function(x){
+      x.classList.toggle('sel', +x.getAttribute('data-moi') === i);
+    });
+  }
+  function setLnYear(r, y, root){
     const rt = root || Q('#panBaziOut') || document;
     const gz = E.liunian(y);
     const hd = rt.querySelector('#lnMonHd'), sub = rt.querySelector('#lnMonSub'), grid = rt.querySelector('#lnMonths');
     if(!hd || !grid) return;
     hd.textContent = y + ' 年流月';
     sub.textContent = gz + ' 年 · 寅月起';
-    const dayGan = window.__BZ_DAYGAN;
+    const dayGan = r.b.pillars[2].gan;
+    const infos = [];
     grid.innerHTML = E.liuyue(gz[0]).map(function(m, i){
-      return '<div class="mo"><b>'+m.gan+m.zhi+'</b><i>'+MON_NAME[i]+'月</i><i>'+E.shishen(dayGan, m.gan)+'</i></div>';
+      const f = monthInfo(r, y, i); infos.push(f);
+      const t = moTag(f);
+      return '<div class="mo" data-moi="'+i+'"><b>'+m.gan+m.zhi+'</b><i>'+MON_NAME[i]+'月</i><i>'+E.shishen(dayGan, m.gan)+'</i><em class="'+t.cls+'">'+t.txt+'</em></div>';
     }).join('');
+    const sum = rt.querySelector('#moSum');
+    if(sum){
+      const warn = infos.filter(function(f){ const t = moTag(f); return t.cls==='warn'; })
+        .map(function(f){ return MON_NAME[f.i]+'月（'+f.m.gan+f.m.zhi+' · '+moTag(f).txt+'）'; });
+      const ok = infos.filter(function(f){ return moTag(f).cls==='ok'; })
+        .map(function(f){ return MON_NAME[f.i]+'月'; });
+      sum.innerHTML = '本年该留心的月份：<b>'+(warn.length?warn.join('、'):'无，全年没有明显冲刑之月')+'</b>'
+        + (ok.length ? '；好用（喜用或合）的月份：<b>'+ok.join('、')+'</b>' : '')
+        + '。点某个月看该月的具体用法。';
+    }
   }
   function wireBazi(r, o, root){
     window.__BZ_DAYGAN = r.b.pillars[2].gan;
@@ -4412,14 +4579,21 @@ renderTiers(); renderForm(); syncMode(); buildDays(); renderSlots(); paint(); re
     const curAge = new Date().getFullYear() - o.y;
     const cur = r.dy.list.filter(function(d){ return curAge >= d.from && curAge < d.to; })[0];
     renderDyDetail(r, cur ? cur.i : 1, out);
-    renderLnDetail(r, new Date().getFullYear(), out);
+    out.__lnY = new Date().getFullYear();
+    renderLnDetail(r, out.__lnY, out);
+    setLnYear(r, out.__lnY, out);
+    /* 默认展开「本月」：寅月为 2 月起的节气月 */
+    const mIdx = ((new Date().getMonth() + 1) - 2 + 12) % 12;
+    renderMoDetail(r, out.__lnY, mIdx, out);
     if(!out.__bound){
       out.__bound = true;
       out.addEventListener('click', function(e){
         const a = e.target.closest('.dy[data-dyi]');
         const b = e.target.closest('.dy[data-lny]');
+        const c = e.target.closest('.mo[data-moi]');
         if(a && out.__r){ e.preventDefault(); renderDyDetail(out.__r, +a.dataset.dyi, out); return; }
-        if(b && out.__r){ e.preventDefault(); const y = +b.dataset.lny; renderLnDetail(out.__r, y, out); setLnYear(y, out); return; }
+        if(b && out.__r){ e.preventDefault(); const y = +b.dataset.lny; out.__lnY = y; renderLnDetail(out.__r, y, out); setLnYear(out.__r, y, out); renderMoDetail(out.__r, y, 0, out); return; }
+        if(c && out.__r){ e.preventDefault(); renderMoDetail(out.__r, out.__lnY || new Date().getFullYear(), +c.getAttribute('data-moi'), out); return; }
       });
     }
     out.__r = r;
